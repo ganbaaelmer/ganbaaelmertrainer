@@ -12,7 +12,7 @@ function shell({ lang, path, title, about, cls, art, image, script, structured, 
 <html lang="${lang}" class="${cls}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src https://store.steampowered.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>${title}</title>
 <meta name="description" content="${about}">
 <link rel="canonical" href="${url(lang)}">
@@ -33,7 +33,7 @@ ${ld(structured)}
 <main>
 ${body}
 </main>
-<footer><div class="wrap"><p>${L.legal}</p><p>${contact ? html`<a href="${contact}">${L.contact}</a>` : ''}<a href="/admin/">${L.admin}</a></p></div></footer>
+<footer><div class="wrap"><p class="made">Developed with <span class="heart" role="img" aria-label="love">♥</span> by Ganbaa</p><p>${L.legal}</p><p>${contact ? html`<a href="${contact}">${L.contact}</a>` : ''}<a href="/admin/">${L.admin}</a></p></div></footer>
 </body>
 </html>
 `}`;
@@ -68,7 +68,8 @@ function gamePage(t, games, lang, contact) {
   const specs = [[S.store, t.platform], [S.game, t.gameVersion], [S.trainer, t.version], [S.updated, t.updated], [S.system, 'Windows 64-bit'], [S.file, t.file && `${t.file.split('/').pop()}, ${fmtSize(t.size)}`]].filter(([, v]) => v);
   const body = html`<section class="stage short">${stageArt(t)}<div class="wrap"><div class="pick">${pick(t, lang, true)}</div></div></section>
 <div class="block wrap detail"><div>
-<section><h2>${L.cheats}</h2><ul class="cheats">${t.keys.map((k) => html`<li><span class="cap"><span class="sr">${L.key} </span>${legend(k.key)}</span><div><h3>${k.name}</h3>${tx(k.desc, lang) ? html`<p>${tx(k.desc, lang)}</p>` : ''}</div></li>`)}</ul></section></div><div>
+${/^\d+$/.test(t.steam || '') ? html`<section><h2>${L.official}</h2><iframe class="steam" src="https://store.steampowered.com/widget/${t.steam}/" title="${t.title}, Steam" loading="lazy"></iframe></section>
+` : ''}<section><h2>${L.cheats}</h2><ul class="cheats">${t.keys.map((k) => html`<li><span class="cap"><span class="sr">${L.key} </span>${legend(k.key)}</span><div><h3>${k.name}</h3>${tx(k.desc, lang) ? html`<p>${tx(k.desc, lang)}</p>` : ''}</div></li>`)}</ul></section></div><div>
 ${notes.length ? html`<section><h2>${L.notes}</h2><ul class="notes">${notes.map((n) => html`<li>${n}</li>`)}</ul></section>
 ` : ''}<section><h2>${L.file}</h2><dl class="specs">${specs.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}${t.sha256 ? html`<div><dt>${S.sha}</dt><dd><span id="sha">${t.sha256}</span><br><button type="button" class="link" id="copy" data-done="${L.copied}" data-fail="${L.copyFail}">${L.copy}</button></dd></div>` : ''}</dl></section>
 ${log.length ? html`<section><h2>${L.news}</h2><ul class="log">${log.map((c) => html`<li><h3>${c.version} (${c.date})</h3><p>${tx(c.text, lang)}</p></li>`)}</ul></section>` : ''}</div></div>

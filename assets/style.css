@@ -101,7 +101,10 @@ nav{display:flex;gap:clamp(1rem,2.4vw,2.25rem)}nav a{white-space:nowrap;text-dec
 .faq p{padding-bottom:1.35rem;max-width:68ch}
 footer{margin-top:clamp(4rem,8vw,7rem);border-top:1px solid var(--line);padding-block:2rem 2.5rem}footer a{margin-left:1.5rem}footer a:first-child{margin-left:0}footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem 3rem;color:var(--soft);font-size:.9375rem}
 
+.made{flex-basis:100%;max-width:none;font-size:1.0625rem;font-weight:600;color:#fff}.heart{color:var(--accent)}
+
 /* One trainer */
+.steam{display:block;width:100%;max-width:646px;height:190px;border:0}
 .stage.short{min-height:min(44rem,82svh)}.stage.short>.wrap{grid-template:1fr/minmax(0,1fr)}
 .detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,23rem);gap:3.5rem clamp(2.5rem,6vw,6rem);align-items:start}
 .detail>div{display:grid;gap:3.5rem}.detail h2{font-size:clamp(1.6rem,1.3rem + 1vw,2.1rem);margin-bottom:1.1rem}
