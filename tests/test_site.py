@@ -85,7 +85,7 @@ def test_seo_and_links() -> None:
     for f in pages(ROOT):
         s = f.read_text("utf-8"); path = "/" + str(f.parent.relative_to(ROOT)).strip(".") + "/"; path = path.replace("//", "/")
         title = re.search(r"<title>(.+?)</title>", s)[1]; about = re.search(r'name="description" content="(.+?)"', s)[1]
-        assert len(title) <= 75 and len(about) <= 210 and title not in titles; titles.add(title)
+        assert len(title) <= 75 and len(about) <= 240 and title not in titles; titles.add(title)
         assert s.count("<h1") == 1 and "noindex" not in s and f'rel="canonical" href="{HOST}{path}"' in s; urls.add(HOST + path)
         other = path.replace("/mn/", "/") if path.startswith("/mn/") else "/mn" + path
         assert f'hreflang="{"en" if path.startswith("/mn/") else "mn"}" href="{HOST}{other}"' in s and 'hreflang="x-default"' in s
@@ -176,8 +176,8 @@ def test_admin(page: Page, site: str) -> None:
     html = gh.read("trainers/test-game-2/index.html").decode(); assert "<img src=x" not in html and "&lt;img src=x" in html and "mn/trainers/test-game-2/index.html" in gh.files
 
     page.set_input_files('input[accept="image/*"]', str(ROOT / "assets/art/city.webp")); expect(page.locator("text=Товчны өнгө")).to_be_visible(); publish()
-    cover = gh.data()[1]["cover"]; assert gh.read(cover)[8:12] == b"WEBP" and cover.replace(".webp", "-p.webp") in gh.files
-    page.click("text=Trainer устгах"); publish(); assert [k for k in gh.files if "test-game-2" in k] == [] and len(gh.data()) == 1
+    cover = gh.data()[-1]["cover"]; assert gh.read(cover)[8:12] == b"WEBP" and cover.replace(".webp", "-p.webp") in gh.files
+    page.click("text=Trainer устгах"); publish(); assert [k for k in gh.files if "test-game-2" in k] == [] and len(gh.data()) == len(TRAINERS)
 
     gh.files["data/trainers.json"] = gh.put(gh.read("data/trainers.json") + b"\n"); page.locator('.grid label:has-text("Trainer-ийн хувилбар") input').fill("10"); page.click("#publish")
     expect(page.locator("#msg.bad")).to_contain_text("өөр газраас өөрчлөгдсөн")

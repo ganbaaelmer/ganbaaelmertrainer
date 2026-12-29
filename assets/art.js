@@ -1,5 +1,7 @@
 // Backdrops drawn for this site. ground: page colour, accent: buttons and highlights.
 export const ART = {
+  spy: { name: 'Үүрийн мөрдөлт', ground: '#151231', accent: '#ffb45e' },
+  front: { name: 'Фронт', ground: '#1c100a', accent: '#ffae45' },
   coast: { name: 'Үүрийн эрэг', ground: '#151231', accent: '#ffb45e' },
   city: { name: 'Шөнийн хот', ground: '#170b38', accent: '#ff8fbd' },
   orbit: { name: 'Сансар', ground: '#0b0c24', accent: '#8ccaff' },
