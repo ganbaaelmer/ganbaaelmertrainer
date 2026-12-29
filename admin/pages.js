@@ -1,0 +1,92 @@
+// Builds every public page from data/trainers.json, so search engines and visitors get finished HTML.
+// Runs in the admin page on publish and in Node (tools/build.mjs).
+import { look } from '../assets/art.js';
+import { LANGS, T, tx } from '../assets/i18n.js';
+import { base, card, fmtSize, html, legend, menu, newest, pageOf, pick, raw, theme, tile } from '../assets/render.js';
+export const SITE = 'https://ganbaaelmertrainer.online';
+const ld = (o) => raw(`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c')}</script>`);
+
+function shell({ lang, path, title, about, cls, art, image, script, structured, body, contact }) {
+  const L = T[lang]; const url = (l) => SITE + base(l) + path; const other = LANGS.find((l) => l !== lang); const home = base(lang);
+  return `${html`<!doctype html>
+<html lang="${lang}" class="${cls}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>${title}</title>
+<meta name="description" content="${about}">
+<link rel="canonical" href="${url(lang)}">
+${LANGS.map((l) => html`<link rel="alternate" hreflang="${l}" href="${url(l)}">
+`)}<link rel="alternate" hreflang="x-default" href="${url('en')}">
+<meta property="og:site_name" content="${L.brand}"><meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${about}"><meta property="og:url" content="${url(lang)}"><meta property="og:image" content="${SITE}${image}"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/icon-180.png">
+<link rel="preload" href="/assets/fonts/tektur-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+${art ? html`<link rel="preload" href="${art}" as="image" fetchpriority="high">
+` : ''}<link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/games.css">
+<script type="module" src="/assets/${script}"></script>
+${ld(structured)}
+</head>
+<body>
+<a class="skip" href="${home}#games">${L.skip}</a>
+<header class="top"><div class="wrap"><a class="brand" href="${home}"><img src="/assets/icon.svg" alt="" width="34" height="34"><span>Ganbaa Elmer <i>Trainer</i></span></a>
+<nav><a href="${home}#games">${L.nav[0]}</a><a href="${home}#how">${L.nav[1]}</a><a href="${home}#faq">${L.nav[2]}</a><a class="lang" href="${base(other)}${path}" lang="${other}" hreflang="${other}">${L.other}</a></nav></div></header>
+<main>
+${body}
+</main>
+<footer><div class="wrap"><p>${L.legal}</p><p>${contact ? html`<a href="${contact}">${L.contact}</a>` : ''}<a href="/admin/">${L.admin}</a></p></div></footer>
+</body>
+</html>
+`}`;
+}
+const stageArt = (t) => html`<div class="art" id="art">${t ? html`<img class="on" src="${look(t).wide}" alt="" fetchpriority="high">` : ''}</div>`;
+
+function homePage(games, lang, contact) {
+  const L = T[lang]; const t = games[0]; const stores = [...new Set(games.map((g) => g.platform).filter(Boolean))].sort();
+  const chip = (group, value, label, on) => html`<button type="button" data-${raw(group)}="${value}" aria-pressed="${on ? 'true' : 'false'}">${label}</button>`;
+  const spare = Math.max(1, 4 - games.length);
+  const body = html`<section class="stage" aria-label="${L.chosen}">${stageArt(t)}
+<div class="wrap"><h1>${L.h1}</h1>
+<div class="pick" id="pick">${t ? pick(t, lang) : html`<h2 class="mid">${L.empty}</h2>`}</div>
+${t ? html`<div class="menu" id="menu"${t.keys.length ? '' : raw(' hidden')}>${menu(t, lang)}</div>` : ''}
+${games.length > 1 ? html`<div class="rail" id="rail" role="group" aria-label="${L.pickGame}">${games.slice(0, 12).map((g, i) => tile(g, !i))}</div>` : ''}</div>
+</section>
+<section class="block wrap" id="games"><h2>${L.games}</h2>
+${games.length > 3 ? html`<div class="tools"><input class="find" id="find" type="search" placeholder="${L.find}" aria-label="${L.find}" autocomplete="off">${stores.length > 1 ? html`<div class="chips">${chip('store', '', L.all, true)}${stores.map((s) => chip('store', s, s))}</div>` : ''}<div class="chips">${chip('sort', 'new', L.newest, true)}${chip('sort', 'az', L.az)}</div></div>
+` : ''}<ul class="games" id="list">${games.map((g) => card(g, lang))}<li class="slot"><h3>${L.next}</h3><p class="fine">${L.nextText}</p>${contact ? html`<a href="${contact}">${L.ask}</a>` : ''}</li>${Array.from({ length: spare - 1 }, () => html`<li class="slot" aria-hidden="true"></li>`)}</ul>
+<p class="none" id="none" hidden>${L.none}</p></section>
+<section class="block wrap split"><h2>${L.what}</h2><p class="about">${L.whatText}</p></section>
+<section class="block wrap" id="how"><h2>${L.how}</h2>
+<ol class="steps">${L.steps.map(([h, p]) => html`<li><h3>${h}</h3><p>${p}</p></li>`)}</ol></section>
+<section class="block wrap" id="faq"><h2>${L.faq}</h2>
+<div class="faq">${L.qa.map(([q, a]) => html`<details><summary>${q}</summary><p>${a}</p></details>`)}</div></section>`;
+  return shell({ lang, path: '', title: L.homeTitle, about: L.homeAbout, cls: t ? theme(t) : '', art: t && look(t).wide, image: '/assets/og.jpg', script: 'home.js', contact, body,
+    structured: { '@type': 'WebSite', name: L.brand, url: SITE + base(lang), inLanguage: lang } });
+}
+
+function gamePage(t, games, lang, contact) {
+  const L = T[lang]; const S = L.specs; const notes = (t.notes || []).map((n) => tx(n, lang)).filter(Boolean); const log = t.changelog || []; const more = games.filter((g) => g !== t).slice(0, 4);
+  const specs = [[S.store, t.platform], [S.game, t.gameVersion], [S.trainer, t.version], [S.updated, t.updated], [S.system, 'Windows 64-bit'], [S.file, t.file && `${t.file.split('/').pop()}, ${fmtSize(t.size)}`]].filter(([, v]) => v);
+  const body = html`<section class="stage short">${stageArt(t)}<div class="wrap"><div class="pick">${pick(t, lang, true)}</div></div></section>
+<div class="block wrap detail"><div>
+<section><h2>${L.cheats}</h2><ul class="cheats">${t.keys.map((k) => html`<li><span class="cap"><span class="sr">${L.key} </span>${legend(k.key)}</span><div><h3>${k.name}</h3>${tx(k.desc, lang) ? html`<p>${tx(k.desc, lang)}</p>` : ''}</div></li>`)}</ul></section></div><div>
+${notes.length ? html`<section><h2>${L.notes}</h2><ul class="notes">${notes.map((n) => html`<li>${n}</li>`)}</ul></section>
+` : ''}<section><h2>${L.file}</h2><dl class="specs">${specs.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}${t.sha256 ? html`<div><dt>${S.sha}</dt><dd><span id="sha">${t.sha256}</span><br><button type="button" class="link" id="copy" data-done="${L.copied}" data-fail="${L.copyFail}">${L.copy}</button></dd></div>` : ''}</dl></section>
+${log.length ? html`<section><h2>${L.news}</h2><ul class="log">${log.map((c) => html`<li><h3>${c.version} (${c.date})</h3><p>${tx(c.text, lang)}</p></li>`)}</ul></section>` : ''}</div></div>
+<section class="block wrap"><h2>${L.how}</h2>
+<ol class="steps">${L.steps.map(([h, p]) => html`<li><h3>${h}</h3><p>${p}</p></li>`)}</ol></section>
+${more.length ? html`<section class="block wrap"><h2>${L.more}</h2><ul class="games">${more.map((g) => card(g, lang))}</ul></section>` : ''}`;
+  return shell({ lang, path: `trainers/${t.id}/`, title: L.title(t), about: L.about(t), cls: theme(t), art: look(t).wide, image: t.cover ? look(t).wide : '/assets/og.jpg', script: 'page.js', contact, body,
+    structured: { '@type': 'SoftwareApplication', name: `${t.title} trainer`, description: tx(t.summary, lang), applicationCategory: 'UtilitiesApplication', operatingSystem: 'Windows 10, Windows 11', softwareVersion: t.version, dateModified: t.updated, url: SITE + pageOf(t, lang), inLanguage: lang, isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' }, ...(t.file ? { downloadUrl: `${SITE}/${t.file}`, fileSize: fmtSize(t.size) } : {}) } });
+}
+
+/** path -> text for everything generated from the data. */
+export function build(data) {
+  const games = newest(data.trainers); const out = new Map(); const contact = /^(https:\/\/|mailto:)/.test(data.contact || '') ? data.contact : ''; const map = [];
+  for (const lang of LANGS) {
+    const dir = base(lang).slice(1); out.set(`${dir}index.html`, homePage(games, lang, contact)); map.push([SITE + base(lang), games[0]?.updated]);
+    for (const t of games) { out.set(`${dir}trainers/${t.id}/index.html`, gamePage(t, games, lang, contact)); map.push([SITE + pageOf(t, lang), t.updated]); }
+  }
+  out.set('assets/games.css', games.map((t) => { const l = look(t); return `.${theme(t)}{--ground:${l.ground};--accent:${l.accent}}\n`; }).join(''));
+  out.set('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${map.map(([u, d]) => `<url><loc>${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
+  return out;
+}

@@ -10,6 +10,12 @@ export const sha256 = async (bytes) => [...new Uint8Array(await crypto.subtle.di
 export const safeName = (n) => n.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^[-.]+/, '');
 export const slug = (t) => t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
+const lum = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+export const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+export const posterOf = (cover) => cover.replace(/\.webp$/, '-p.webp');
+/** Every file a list of trainers points at. */
+export const filesOf = (trainers) => trainers.flatMap((t) => [t.file, ...(t.cover ? [t.cover, posterOf(t.cover)] : [])]).filter(Boolean);
+
 /** Returns a list of problems in plain Mongolian; empty means the data can be published. */
 export function validate(trainers) {
   const bad = []; const ids = new Set();
@@ -20,6 +26,7 @@ export function validate(trainers) {
     if (ids.has(t.id)) bad.push(`${n}: ийм хаягтай trainer аль хэдийн бий.`); ids.add(t.id);
     if (!t.version) bad.push(`${n}: trainer-ийн хувилбарыг бичнэ үү.`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(t.updated || '')) bad.push(`${n}: огноог сонгоно уу.`);
+    if (t.accent && t.ground && contrast(t.accent, t.ground) < 4.5) bad.push(`${n}: өнгө нь дэвсгэр дээрээ уншигдахгүй байна. Илүү цайвар өнгө сонгоно уу.`);
     const ks = (t.keys || []).map((k) => k.key); if (new Set(ks).size !== ks.length) bad.push(`${n}: нэг товч хоёр удаа орсон байна.`);
     if ((t.keys || []).some((k) => !k.name)) bad.push(`${n}: товч бүр нэртэй байх ёстой.`);
   }
@@ -48,7 +55,7 @@ export class Site {
     this.#dataSha = f.sha; return JSON.parse(fromBase64(f.content));
   }
   /** One commit with the data, the new files and the removals, so the site never shows half an update. */
-  async publish(data, message, { add = [], remove = [] } = {}) {
+  async publish(data, message, { add = [], remove = [], text = [] } = {}) {
     const ref = await this.#api(`/git/ref/heads/${REPO.branch}`);
     const head = await this.#api(`/git/commits/${ref.object.sha}`);
     const tree = await this.#api(`/git/trees/${head.tree.sha}?recursive=1`);
@@ -57,8 +64,9 @@ export class Site {
     const entry = (path, sha) => ({ path, mode: '100644', type: 'blob', sha });
     const json = new TextEncoder().encode(JSON.stringify(data, null, 2) + '\n');
     const dataSha = await blob(json); const entries = [entry(DATA, dataSha)];
+    for (const [path, content] of text) entries.push({ path, mode: '100644', type: 'blob', content });
     for (const f of add) entries.push(entry(f.path, await blob(f.bytes)));
-    const added = new Set(add.map((f) => f.path));
+    const added = new Set([...add.map((f) => f.path), ...text.map(([p]) => p)]);
     for (const p of new Set(remove)) if (!added.has(p) && tree.tree.some((e) => e.path === p)) entries.push(entry(p, null));
     const next = await this.#api('/git/trees', 'POST', { base_tree: head.tree.sha, tree: entries });
     const commit = await this.#api('/git/commits', 'POST', { message, tree: next.sha, parents: [ref.object.sha] });

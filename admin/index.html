@@ -2,15 +2,15 @@
 <html lang="mn">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Админ</title>
-<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="admin.css">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="admin.css">
 <script type="module" src="admin.js"></script>
 </head>
 <body>
-<header class="desk"><div class="wrap bar"><a class="brand" href="../">Ganbaa Elmer Trainer</a><button class="x" id="out" type="button" hidden>Гарах</button></div></header>
-<main class="wrap">
+<header class="top solid"><div class="wrap"><a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="34" height="34"><span>Ganbaa Elmer <i>Trainer</i></span></a><button class="x" id="out" type="button" hidden>Гарах</button></div></header>
+<main class="wrap admin">
   <p class="msg" id="msg" role="status" hidden></p>
   <form id="login">
     <h1>Админаар нэвтрэх</h1>
@@ -18,14 +18,15 @@
     <input type="text" autocomplete="username" value="ganbaaelmer" hidden>
     <label><span>GitHub token</span><input id="token" type="password" autocomplete="current-password" required></label>
     <div><button class="button" type="submit">Нэвтрэх</button></div>
-    <details><summary>Token яаж авах вэ?</summary><ol class="list">
+    <details><summary>Token яаж авах вэ?</summary><ol>
       <li><a id="token-link" target="_blank" rel="noopener">GitHub-ийн token үүсгэх хуудсыг нээ</a>. Нэр, эрх нь бөглөгдсөн байна.</li>
       <li>Repository access хэсэгт Only select repositories сонгоод ganbaaelmertrainer-ийг заа.</li>
       <li>Generate token дараад гарсан token-ийг хуулж авна. Нууц үг шиг хадгал.</li></ol></details>
   </form>
   <div id="panel" hidden>
-    <div class="top"><button class="button" id="publish" type="button" disabled>Нийтлэх</button><p id="state"></p></div>
-    <div class="work"><div><ul id="items"></ul><button class="button quiet" id="add" type="button">Trainer нэмэх</button></div><div id="edit"></div></div>
+    <div class="bar"><button class="button" id="publish" type="button" disabled>Нийтлэх</button><p id="state"></p></div>
+    <div class="work"><div><ul id="items"></ul><button class="button quiet" id="add" type="button">Trainer нэмэх</button>
+      <label class="contact"><span>Холбоо барих линк (Discord, Facebook, mailto:)</span><input id="contact" type="url" placeholder="Хоосон бол харагдахгүй"></label></div><div id="edit"></div></div>
   </div>
 </main>
 </body>

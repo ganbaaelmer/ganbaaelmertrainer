@@ -1,106 +1,158 @@
 {
+  "contact": "",
   "trainers": [
     {
       "id": "007-first-light",
       "title": "007 First Light",
       "platform": "Steam",
       "gameVersion": "1.4.1",
-      "version": "1.1",
+      "version": "1.2",
       "status": "beta",
       "updated": "2026-12-30",
-      "summary": "Кампанит ажилд зориулсан 11 боломж. Суулгах шаардлагагүй, нэг exe файл.",
-      "file": "downloads/007-first-light/FirstLightTrainer-1.1.zip",
-      "size": 216537,
-      "sha256": "b39b9d5b4d14d0ab3b595f0838594ffc15261fc919a9b5a6ff110047dc1e3f88",
+      "summary": {
+        "en": "Unlimited health and ammo, no reload, stealth and more for the campaign. One small file, nothing to install.",
+        "mn": "Кампанит ажилд дуусдаггүй амь, сум, цэнэглэлтгүй буудлага, далд горим зэрэг. Нэг жижиг файл, суулгах шаардлагагүй."
+      },
+      "art": "coast",
+      "file": "downloads/007-first-light/FirstLightTrainer-1.2.zip",
+      "size": 215590,
+      "sha256": "9e05bb1523994cfba0f7119d8749c58dffe5e132374af36321b0a563daff71a6",
       "keys": [
         {
           "key": "1",
-          "short": "Амь",
           "name": "Unlimited Health",
-          "desc": "Цохилт, сум, уналт амийг чинь бууруулахгүй."
+          "desc": {
+            "en": "Hits, bullets and falls no longer lower your health.",
+            "mn": "Цохилт, сум, уналт амийг чинь бууруулахгүй."
+          }
         },
         {
           "key": "2",
-          "short": "Instinct",
           "name": "Unlimited Instinct",
-          "desc": "Instinct дуусахгүй, үргэлж дүүрэн."
+          "desc": {
+            "en": "Instinct never runs out and stays full.",
+            "mn": "Instinct дуусахгүй, үргэлж дүүрэн."
+          }
         },
         {
           "key": "3",
-          "short": "Сум",
           "name": "Unlimited Ammo",
-          "desc": "Нөөц сум дуусахгүй. Цэнэглэх шаардлага хэвээр."
+          "desc": {
+            "en": "Spare ammo never runs out. You still have to reload.",
+            "mn": "Нөөц сум дуусахгүй. Цэнэглэх шаардлага хэвээр."
+          }
         },
         {
           "key": "4",
-          "short": "Магазин",
           "name": "No Reload",
-          "desc": "Магазин хоосрохгүй тул цэнэглэх шаардлагагүй."
+          "desc": {
+            "en": "The magazine never empties, so you never have to reload.",
+            "mn": "Магазин хоосрохгүй тул цэнэглэх шаардлагагүй."
+          }
         },
         {
           "key": "5",
-          "short": "Оновч",
           "name": "Super Accuracy",
-          "desc": "Сум яг онилсон цэг рүүгээ явна."
+          "desc": {
+            "en": "Bullets go exactly where you aim.",
+            "mn": "Сум яг онилсон цэг рүүгээ явна."
+          }
         },
         {
           "key": "6",
-          "short": "Савалтгүй",
           "name": "No Recoil",
-          "desc": "Буудахад буу дээш савахгүй."
+          "desc": {
+            "en": "Your weapon no longer kicks up when you fire.",
+            "mn": "Буудахад буу дээш савахгүй."
+          }
         },
         {
           "key": "7",
-          "short": "Далд",
           "name": "Stealth Mode",
-          "desc": "Дайснууд чамайг анзаарахгүй."
+          "desc": {
+            "en": "Enemies do not notice you.",
+            "mn": "Дайснууд чамайг анзаарахгүй."
+          }
         },
         {
           "key": "8",
-          "short": "Цахилгаан",
           "name": "Q-Lens: Unlimited Electricity",
-          "desc": "Q-Lens-ийн цахилгаан дуусахгүй."
+          "desc": {
+            "en": "The Q-Lens never runs out of electricity.",
+            "mn": "Q-Lens-ийн цахилгаан дуусахгүй."
+          }
         },
         {
           "key": "9",
-          "short": "Хими",
           "name": "Q-Lens: Unlimited Chemical",
-          "desc": "Q-Lens-ийн химийн бодис дуусахгүй."
+          "desc": {
+            "en": "The Q-Lens never runs out of chemicals.",
+            "mn": "Q-Lens-ийн химийн бодис дуусахгүй."
+          }
         },
         {
           "key": "0",
-          "short": "Нэг цохилт",
           "name": "Super Damage",
-          "desc": "Чиний цохилт, сум 1000 дахин хүчтэй. Энгийн иргэдэд ч үйлчилнэ, болгоомжтой."
+          "desc": {
+            "en": "Your hits and bullets do 1000 times the damage. This includes civilians, so be careful.",
+            "mn": "Чиний цохилт, сум 1000 дахин хүчтэй. Энгийн иргэдэд ч үйлчилнэ, болгоомжтой."
+          }
         },
         {
           "key": "+",
-          "short": "Хурдан",
           "name": "Game Speed +",
-          "desc": "Ctrl + Alt-тай хамт дарна. Тоглоомын хурдыг 4 дахин хүртэл нэмнэ."
+          "desc": {
+            "en": "Hold Ctrl + Alt as well. Speeds the game up, to 4 times at most.",
+            "mn": "Ctrl + Alt-тай хамт дарна. Тоглоомын хурдыг 4 дахин хүртэл нэмнэ."
+          }
         },
         {
           "key": "-",
-          "short": "Удаан",
           "name": "Game Speed −",
-          "desc": "Ctrl + Alt-тай хамт дарна. Тоглоомын хурдыг 4 дахин хүртэл удаашруулна."
+          "desc": {
+            "en": "Hold Ctrl + Alt as well. Slows the game down, to a quarter speed at most.",
+            "mn": "Ctrl + Alt-тай хамт дарна. Тоглоомын хурдыг 4 дахин хүртэл удаашруулна."
+          }
         }
       ],
       "notes": [
-        "TacSim, Arenas горимд trainer өөрөө унтарна. Тэдгээр горимын оноо онлайн самбарт ордог.",
-        "Зөвхөн Steam-ийн 1.4.1 хувилбарт тохируулсан. Тоглоом шинэчлэгдвэл зарим мөр N/A болж магадгүй.",
-        "Скрипттэй үзэгдэл гацвал Unlimited Health болон Super Damage-ийг түр унтраагаарай."
+        {
+          "en": "The trainer turns itself off in TacSim and Arenas, because scores there go to online leaderboards.",
+          "mn": "TacSim, Arenas горимд trainer өөрөө унтарна. Тэдгээр горимын оноо онлайн самбарт ордог."
+        },
+        {
+          "en": "Made for version 1.4.1 on Steam. After a game update, some cheats may show N/A.",
+          "mn": "Зөвхөн Steam-ийн 1.4.1 хувилбарт тохируулсан. Тоглоом шинэчлэгдвэл зарим мөр N/A болж магадгүй."
+        },
+        {
+          "en": "If a scripted scene gets stuck, turn off Unlimited Health and Super Damage for a moment.",
+          "mn": "Скрипттэй үзэгдэл гацвал Unlimited Health болон Super Damage-ийг түр унтраагаарай."
+        }
       ],
       "changelog": [
         {
+          "version": "1.2",
+          "date": "2026-12-30",
+          "text": {
+            "en": "The trainer window is now in English.",
+            "mn": "Trainer-ийн цонх англи хэлтэй болсон."
+          }
+        },
+        {
           "version": "1.1",
           "date": "2026-12-30",
-          "text": "TacSim дотор өөрөө унтардаг болсон. Super Damage, Unlimited Health асахгүй байсан алдааг зассан."
+          "text": {
+            "en": "Turns itself off in TacSim. Fixed Super Damage and Unlimited Health not switching on.",
+            "mn": "TacSim дотор өөрөө унтардаг болсон. Super Damage, Unlimited Health асахгүй байсан алдааг зассан."
+          }
         },
         {
           "version": "1.0",
           "date": "2026-12-29",
-          "text": "Анхны хувилбар."
+          "text": {
+            "en": "First version.",
+            "mn": "Анхны хувилбар."
+          }
         }
       ]
     }

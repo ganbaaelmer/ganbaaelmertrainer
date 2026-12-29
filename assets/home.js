@@ -1,24 +1,58 @@
-import { betaTag, downloadButton, el, failed, fmtSize, loadTrainers, numpad, pageOf } from './site.js';
+import { look } from './art.js';
+import { menu, newest, pageOf, pick, theme } from './render.js';
+import { L, lang } from './site.js';
 const $ = (s) => document.querySelector(s);
-const row = (t) => el('li', {},
-  el('div', {}, el('h3', {}, el('a', { href: pageOf(t) }, t.title), betaTag(t)),
-    el('p', {}, `${t.keys.length ? t.summary : ''}`),
-    el('p', { class: 'fine' }, `${t.platform} ${t.gameVersion} хувилбарт. Шинэчилсэн ${t.updated}.`)),
-  downloadButton(t));
+const rail = $('#rail'); const tiles = rail ? [...rail.children] : [];
+let games = null, now = tiles[0]?.dataset.id;
+const load = () => (games ??= fetch('/data/trainers.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => newest(d.trainers)).catch((e) => { games = null; throw e; }));
 
-try {
-  const all = (await loadTrainers()).sort((a, b) => b.updated.localeCompare(a.updated));
-  const list = $('#list'), find = $('#find');
-  const draw = (q = '') => {
-    const hit = all.filter((t) => t.title.toLowerCase().includes(q.trim().toLowerCase()));
-    list.replaceChildren(...(hit.length ? hit.map(row) : [el('li', {}, el('p', {}, all.length ? 'Ийм нэртэй trainer алга. Өөр үгээр хайгаад үз.' : 'Одоогоор trainer нэмээгүй байна.'))]));
-  };
-  draw();
-  if (all.length > 4) { find.hidden = false; find.addEventListener('input', () => draw(find.value)); }
-  const t = all[0];
-  if (t) {
-    $('#get').replaceChildren(downloadButton(t, `${t.title} trainer татах`),
-      el('span', { class: 'fine' }, `Trainer ${t.version}, ${t.platform} ${t.gameVersion}-д`, el('br'), t.file ? `Windows 64-bit, ${fmtSize(t.size)}` : 'Windows 64-bit'));
-    $('#pad').replaceChildren(numpad(t));
-  }
-} catch (e) { console.error(e); $('#list').replaceChildren(el('li', {}, failed())); }
+/* The cheat menu: click a row or press the real numpad key. */
+const flip = (b) => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.lastElementChild.textContent = on ? 'ON' : 'OFF'; $('.say').textContent = b.dataset.desc; };
+$('#menu')?.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) flip(b); });
+
+/** Puts the new backdrop over the old one once it has loaded. */
+async function backdrop(src) {
+  const box = $('#art'), old = [...box.children], img = new Image(); img.src = src; img.alt = ''; box.dataset.want = src; await img.decode().catch(() => {});
+  if (box.dataset.want !== src) return;
+  box.append(img); img.getBoundingClientRect(); img.classList.add('on'); setTimeout(() => old.forEach((o) => o.remove()), 700);
+}
+async function select(id, focus) {
+  if (id === now) return; now = id;
+  for (const b of tiles) { const on = b.dataset.id === id; if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); if (on) { rail.scrollTo({ left: b.offsetLeft - (rail.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); if (focus) b.focus({ preventScroll: true }); } }
+  try {
+    const t = (await load()).find((g) => g.id === id); if (id !== now || !t) return;
+    backdrop(look(t).wide); document.documentElement.className = theme(t);
+    $('#pick').innerHTML = pick(t, lang); $('#menu').innerHTML = menu(t, lang); $('#menu').hidden = !t.keys.length;
+  } catch (e) { console.error(e); $('#pick .about').textContent = L.failed; }
+}
+const step = (d) => { if (tiles.length) { const i = tiles.findIndex((b) => b.dataset.id === now); select(tiles[(i + d + tiles.length) % tiles.length].dataset.id, rail.contains(document.activeElement)); } };
+rail?.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) select(b.dataset.id); });
+rail?.addEventListener('pointerenter', () => load().catch(() => {}), { once: true });
+
+const onStage = () => scrollY < innerHeight * 0.8;
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.target.matches?.('input,textarea,select')) return;
+  const key = { NumpadAdd: '+', NumpadSubtract: '-', NumpadMultiply: '*', NumpadDivide: '/', NumpadDecimal: '.' }[e.code] ?? /^Numpad(\d)$/.exec(e.code)?.[1];
+  if (key !== undefined) { const b = onStage() && [...document.querySelectorAll('#menu button')].find((x) => x.dataset.key === key); if (b) { e.preventDefault(); if (!e.repeat) { flip(b); b.scrollIntoView({ block: 'nearest' }); } } }
+  else if ((e.code === 'ArrowRight' || e.code === 'ArrowLeft') && tiles.length && onStage()) { e.preventDefault(); step(e.code === 'ArrowRight' ? 1 : -1); }
+  else if (e.key === '/' && $('#find')) { e.preventDefault(); $('#find').focus(); }
+});
+/* Gamepad: d-pad or bumpers change the game, A opens it. */
+let pad = null, held = [];
+const poll = () => {
+  const p = pad !== null && navigator.getGamepads()[pad]; if (!p) { pad = null; return; }
+  const b = p.buttons.map((x) => x.pressed); const hit = (i) => b[i] && !held[i];
+  if (onStage() && document.hasFocus()) { if (hit(15) || hit(5)) step(1); if (hit(14) || hit(4)) step(-1); if (hit(0) && now) location.href = pageOf({ id: now }, lang); }
+  held = b; requestAnimationFrame(poll);
+};
+addEventListener('gamepadconnected', (e) => { if (pad === null) { pad = e.gamepad.index; held = e.gamepad.buttons.map((x) => x.pressed); poll(); } });
+
+/* Search, store filter and order work on the cards that are already on the page. */
+const list = $('#list'), cards = [...list.querySelectorAll('.game')], slots = [...list.querySelectorAll('.slot')]; const f = { q: '', store: '', sort: 'new' };
+const draw = () => {
+  const order = f.sort === 'az' ? [...cards].sort((a, b) => a.dataset.title.localeCompare(b.dataset.title)) : cards; let n = 0;
+  for (const c of order) { const on = c.dataset.title.includes(f.q) && (!f.store || c.dataset.store === f.store); c.hidden = !on; n += on; list.append(c); }
+  for (const s of slots) { s.hidden = !!(f.q || f.store); list.append(s); } $('#none').hidden = n > 0;
+};
+$('#find')?.addEventListener('input', (e) => { f.q = e.target.value.trim().toLowerCase(); draw(); });
+for (const group of document.querySelectorAll('.tools .chips')) group.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.sort) f.sort = b.dataset.sort; else f.store = b.dataset.store; for (const x of group.children) x.setAttribute('aria-pressed', x === b); draw(); });

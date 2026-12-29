@@ -1,0 +1,183 @@
+"""pip install pytest playwright. Needs Node 20+ and Chrome (CHROME=/path/to/chrome). Nothing here talks to GitHub."""
+from __future__ import annotations
+
+import base64, functools, hashlib, http.server, json, os, re, shutil, subprocess, threading
+from collections.abc import Iterator
+from pathlib import Path
+from xml.etree import ElementTree
+
+import pytest
+from playwright.sync_api import Page, Route, expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+HOST = "https://ganbaaelmertrainer.online"
+TRAINERS: list[dict] = json.loads((ROOT / "data/trainers.json").read_text("utf-8"))["trainers"]
+CHROME = os.environ.get("CHROME") or shutil.which("google-chrome") or shutil.which("chrome")
+
+
+def serve(root: Path) -> tuple[http.server.ThreadingHTTPServer, str]:
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *_: object) -> None: ...
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, f"http://127.0.0.1:{srv.server_port}"
+
+
+@pytest.fixture(scope="session")
+def built(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    out = tmp_path_factory.mktemp("built")
+    subprocess.run(["node", ROOT / "tools/build.mjs", ROOT / "data/trainers.json", out], check=True, capture_output=True)
+    return out
+
+
+@pytest.fixture(scope="session")
+def many(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
+    """The same site with six made-up games."""
+    root = tmp_path_factory.mktemp("many") / "site"
+    shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns(".git", "tests"))
+    names = [("Neon Harbor", "Epic Games", "city"), ("Orbit Nine", "Steam", "orbit"), ("Whiteout", "GOG", "frost"), ("Ashfall", "Steam", "ember"), ("Өвлийн зам", "Steam", "forest")]
+    games = [TRAINERS[0]] + [TRAINERS[0] | {"id": f"g{i}", "title": n, "platform": p, "art": a, "updated": f"2026-01-0{i + 1}"} for i, (n, p, a) in enumerate(names)]
+    (root / "data/trainers.json").write_text(json.dumps({"contact": "", "trainers": games}), "utf-8")
+    subprocess.run(["node", root / "tools/build.mjs"], check=True, capture_output=True)
+    srv, url = serve(root)
+    yield url
+    srv.shutdown()
+
+
+@pytest.fixture(scope="session")
+def site() -> Iterator[str]:
+    srv, url = serve(ROOT)
+    yield url
+    srv.shutdown()
+
+
+@pytest.fixture()
+def page() -> Iterator[Page]:
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
+        pg = browser.new_page(viewport={"width": 1366, "height": 768})
+        errors: list[str] = []
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        pg.on("dialog", lambda d: d.accept())
+        yield pg
+        browser.close()
+        assert errors == []
+
+
+def pages(root: Path) -> list[Path]:
+    return [root / "index.html", root / "mn/index.html", *sorted(root.glob("trainers/*/index.html")), *sorted(root.glob("mn/trainers/*/index.html"))]
+
+
+def test_pages_match_data(built: Path) -> None:
+    for f in (p for p in built.rglob("*") if p.is_file()):
+        assert (ROOT / f.relative_to(built)).read_text("utf-8") == f.read_text("utf-8"), f"run node tools/build.mjs ({f.name})"
+
+
+def test_downloads_match_checksums() -> None:
+    for t in TRAINERS:
+        if t["file"] and (ROOT / "downloads").exists():
+            data = (ROOT / t["file"]).read_bytes()
+            assert (len(data), hashlib.sha256(data).hexdigest()) == (t["size"], t["sha256"])
+
+
+def test_seo_and_links() -> None:
+    titles: set[str] = set(); urls: set[str] = set()
+    for f in pages(ROOT):
+        s = f.read_text("utf-8"); path = "/" + str(f.parent.relative_to(ROOT)).strip(".") + "/"; path = path.replace("//", "/")
+        title = re.search(r"<title>(.+?)</title>", s)[1]; about = re.search(r'name="description" content="(.+?)"', s)[1]
+        assert len(title) <= 75 and len(about) <= 210 and title not in titles; titles.add(title)
+        assert s.count("<h1") == 1 and "noindex" not in s and f'rel="canonical" href="{HOST}{path}"' in s; urls.add(HOST + path)
+        other = path.replace("/mn/", "/") if path.startswith("/mn/") else "/mn" + path
+        assert f'hreflang="{"en" if path.startswith("/mn/") else "mn"}" href="{HOST}{other}"' in s and 'hreflang="x-default"' in s
+        json.loads(re.search(r'ld\+json">(.+?)</script>', s)[1])
+        for link in re.findall(r'(?:href|src)="(/[^"]*)"', s):
+            target = ROOT / link.split("#")[0].lstrip("/")
+            assert target.is_file() or (target / "index.html").is_file(), f"{f}: {link}"
+    found = {e.text for e in ElementTree.parse(ROOT / "sitemap.xml").iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
+    assert found == urls and "Sitemap:" in (ROOT / "robots.txt").read_text() and "noindex" in (ROOT / "admin/index.html").read_text()
+
+
+def test_home(page: Page, many: str) -> None:
+    page.goto(many); assert page.evaluate("document.documentElement.lang") == "en"
+    page.keyboard.press("Numpad1"); expect(page.locator('#menu [data-key="1"]')).to_have_attribute("aria-pressed", "true")
+    page.keyboard.press("ArrowRight"); expect(page.locator("#pick h2")).to_have_text("Өвлийн зам")
+    assert page.evaluate("document.documentElement.className") == "g-g4"
+    page.fill("#find", "orbit"); expect(page.locator("#list .game:visible")).to_have_count(1)
+    page.fill("#find", ""); page.click('[data-store="GOG"]'); expect(page.locator("#list .game:visible")).to_have_text([re.compile("Whiteout")])
+    page.fill("#find", "nothing"); expect(page.locator("#none")).to_be_visible()
+
+
+@pytest.mark.parametrize("width", [360, 390, 768, 1366, 1920])
+def test_no_sideways_scroll(page: Page, many: str, width: int) -> None:
+    page.set_viewport_size({"width": width, "height": 800})
+    for path in ("/", "/mn/", f"/trainers/{TRAINERS[0]['id']}/", "/admin/", "/404.html"):
+        page.goto(many + path); assert page.evaluate("document.documentElement.scrollWidth") <= width, path
+
+
+def test_old_links(page: Page, site: str) -> None:
+    page.goto(f"{site}/trainer/?id={TRAINERS[0]['id']}"); page.wait_for_url(f"**/trainers/{TRAINERS[0]['id']}/")
+
+
+class FakeGitHub:
+    """Just enough of the Git Data API, in memory."""
+
+    def __init__(self) -> None:
+        self.blobs: dict[str, bytes] = {}; files = {"data/trainers.json": (ROOT / "data/trainers.json").read_bytes(), "keep.txt": b"keep", TRAINERS[0]["file"]: b"old"}
+        self.trees = {"t0": {k: self.put(v) for k, v in files.items()}}; self.commits = {"c0": "t0"}; self.head = "c0"
+
+    def put(self, data: bytes) -> str:
+        sha = hashlib.sha1(data).hexdigest(); self.blobs[sha] = data; return sha
+
+    @property
+    def files(self) -> dict[str, str]: return self.trees[self.commits[self.head]]
+
+    def read(self, path: str) -> bytes: return self.blobs[self.files[path]]
+
+    def data(self) -> list[dict]: return json.loads(self.read("data/trainers.json"))["trainers"]
+
+    def __call__(self, route: Route) -> None:
+        r = route.request; path = r.url.split("ganbaaelmertrainer", 1)[1]; body = json.loads(r.post_data) if r.post_data else {}; token = r.headers["authorization"].removeprefix("Bearer ")
+        def ok(d: dict, status: int = 200) -> None: route.fulfill(status=status, json=d, headers={"access-control-allow-origin": "*"})
+        if token == "bad": return ok({"message": "Bad credentials"}, 401)
+        if path == "": return ok({"permissions": {"push": token == "good"}})
+        if path.startswith("/contents/"): return ok({"sha": self.files["data/trainers.json"], "content": base64.encodebytes(self.read("data/trainers.json")).decode()})
+        if path == "/git/ref/heads/main": return ok({"object": {"sha": self.head}})
+        if r.method == "GET" and "/commits/" in path: return ok({"tree": {"sha": self.commits[path.rsplit("/", 1)[1]]}})
+        if r.method == "GET" and "/trees/" in path: return ok({"tree": [{"path": k, "sha": v} for k, v in self.trees[path.rsplit("/", 1)[1].split("?")[0]].items()]})
+        if path == "/git/blobs": return ok({"sha": self.put(base64.b64decode(body["content"]))}, 201)
+        if path == "/git/trees":
+            tree = dict(self.trees[body["base_tree"]])
+            for e in body["tree"]:
+                if "content" in e: tree[e["path"]] = self.put(e["content"].encode())
+                elif e["sha"] is None: del tree[e["path"]]
+                else: tree[e["path"]] = e["sha"]
+            self.trees[f"t{len(self.trees)}"] = tree; return ok({"sha": f"t{len(self.trees) - 1}"}, 201)
+        if path == "/git/commits": self.commits[f"c{len(self.commits)}"] = body["tree"]; assert body["parents"] == [self.head]; return ok({"sha": f"c{len(self.commits) - 1}"}, 201)
+        assert r.method == "PATCH" and body["force"] is False; self.head = body["sha"]; ok({})
+
+
+def test_admin(page: Page, site: str) -> None:
+    gh = FakeGitHub(); page.route("https://api.github.com/**", gh); page.goto(f"{site}/admin/")
+    for token, message in (("bad", "Token буруу"), ("read", "бичих эрхгүй")):
+        page.fill("#token", token); page.click("#login button"); expect(page.locator("#msg")).to_contain_text(message)
+    page.fill("#token", "good"); page.click("#login button"); expect(page.locator("#panel")).to_be_visible()
+    done = page.locator("#msg.ok"); first = TRAINERS[0]["id"]
+    def publish() -> None: page.click("#publish"); expect(done).to_be_visible(); expect(page.locator("#state")).to_have_text("Бүх өөрчлөлт нийтлэгдсэн")
+
+    page.locator('.grid label:has-text("Trainer-ийн хувилбар") input').fill("9.9")
+    page.set_input_files('input[accept=".zip,.exe"]', {"name": "Шинэ Trainer 9.9.zip", "mimeType": "application/zip", "buffer": b"PK" + b"x" * 5000}); expect(page.locator("text=Нийтлэхэд бэлэн")).to_be_visible(); publish()
+    t = gh.data()[0]; assert t["version"] == "9.9" and gh.read(t["file"])[:2] == b"PK" and t["sha256"] == hashlib.sha256(gh.read(t["file"])).hexdigest()
+    assert TRAINERS[0]["file"] not in gh.files and "keep.txt" in gh.files and b"Trainer 9.9" in gh.read(f"trainers/{first}/index.html")
+
+    page.click("#add"); page.click("#publish"); expect(page.locator("#msg.bad")).to_contain_text("нэр хоосон")
+    page.locator('.grid label:has-text("Тоглоомын нэр") input').fill("Test Game 2"); page.click("text=Товч нэмэх")
+    page.locator('.rows label:has-text("Товч") input').first.fill("1"); page.locator('.rows label:has-text("Нэр") input').first.fill("<img src=x onerror=alert(1)>"); publish()
+    html = gh.read("trainers/test-game-2/index.html").decode(); assert "<img src=x" not in html and "&lt;img src=x" in html and "mn/trainers/test-game-2/index.html" in gh.files
+
+    page.set_input_files('input[accept="image/*"]', str(ROOT / "assets/art/city.webp")); expect(page.locator("text=Товчны өнгө")).to_be_visible(); publish()
+    cover = gh.data()[1]["cover"]; assert gh.read(cover)[8:12] == b"WEBP" and cover.replace(".webp", "-p.webp") in gh.files
+    page.click("text=Trainer устгах"); publish(); assert [k for k in gh.files if "test-game-2" in k] == [] and len(gh.data()) == 1
+
+    gh.files["data/trainers.json"] = gh.put(gh.read("data/trainers.json") + b"\n"); page.locator('.grid label:has-text("Trainer-ийн хувилбар") input').fill("10"); page.click("#publish")
+    expect(page.locator("#msg.bad")).to_contain_text("өөр газраас өөрчлөгдсөн")
+    page.click("#out"); expect(page.locator("#login")).to_be_visible(); assert page.evaluate("sessionStorage.length + localStorage.length") == 0
