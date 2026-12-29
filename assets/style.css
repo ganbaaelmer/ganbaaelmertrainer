@@ -55,6 +55,8 @@ nav{display:flex;gap:clamp(1rem,2.4vw,2.25rem)}nav a{white-space:nowrap;text-dec
 .go{display:flex;flex-wrap:wrap;gap:.85rem}
 .fine{font-size:.9375rem;color:var(--soft)}
 
+#film{width:min(70rem,94vw);max-width:none;padding:0;border:0;background:none;color:#fff;text-align:right}#film::backdrop{background:rgb(0 0 0/.86)}#film .link{padding:.75rem 0}
+
 /* The cheat menu, as it looks over a game */
 .menu{background:var(--glass);border:1px solid var(--line);border-radius:0 1.4rem 0 1.4rem;corner-shape:bevel;padding:1.1rem 0 1rem}
 .menu h2{padding:0 1.25rem .7rem;font-size:1.25rem;letter-spacing:0}
@@ -104,6 +106,7 @@ footer{margin-top:clamp(4rem,8vw,7rem);border-top:1px solid var(--line);padding-
 .made{flex-basis:100%;max-width:none;font-size:1.0625rem;font-weight:600;color:#fff}.heart{color:var(--accent)}
 
 /* One trainer */
+.film{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
 .steam{display:block;width:100%;max-width:646px;height:190px;border:0}
 .stage.short{min-height:min(44rem,82svh)}.stage.short>.wrap{grid-template:1fr/minmax(0,1fr)}
 .detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,23rem);gap:3.5rem clamp(2.5rem,6vw,6rem);align-items:start}

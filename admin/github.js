@@ -25,6 +25,7 @@ export function validate(trainers) {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(t.id || '')) bad.push(`${n}: хаяг зөвхөн жижиг латин үсэг, тоо, зураастай байна.`);
     if (ids.has(t.id)) bad.push(`${n}: ийм хаягтай trainer аль хэдийн бий.`); ids.add(t.id);
     if (t.steam && !/^\d+$/.test(t.steam)) bad.push(`${n}: Steam App ID зөвхөн тоо байна. Дэлгүүрийн хуудасны хаяг дахь /app/ дараах тоо.`);
+    if (t.video && !/^[\w-]{11}$/.test(t.video)) bad.push(`${n}: YouTube-ийн линк буруу байна.`);
     if (!t.version) bad.push(`${n}: trainer-ийн хувилбарыг бичнэ үү.`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(t.updated || '')) bad.push(`${n}: огноог сонгоно уу.`);
     if (t.accent && t.ground && contrast(t.accent, t.ground) < 4.5) bad.push(`${n}: өнгө нь дэвсгэр дээрээ уншигдахгүй байна. Илүү цайвар өнгө сонгоно уу.`);

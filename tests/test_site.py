@@ -102,6 +102,7 @@ def test_home(page: Page, many: str) -> None:
     page.keyboard.press("Numpad1"); expect(page.locator('#menu [data-key="1"]')).to_have_attribute("aria-pressed", "true")
     page.keyboard.press("ArrowRight"); expect(page.locator("#pick h2")).to_have_text("Өвлийн зам")
     assert page.evaluate("document.documentElement.className") == "g-g4"
+    page.click("#pick [data-film]"); expect(page.locator("#film iframe")).to_have_count(1); page.click("#film button"); expect(page.locator("#film iframe")).to_have_count(0)
     page.fill("#find", "orbit"); expect(page.locator("#list .game:visible")).to_have_count(1)
     page.fill("#find", ""); page.click('[data-store="GOG"]'); expect(page.locator("#list .game:visible")).to_have_text([re.compile("Whiteout")])
     page.fill("#find", "nothing"); expect(page.locator("#none")).to_be_visible()

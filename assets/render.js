@@ -14,6 +14,8 @@ export const pageOf = (t, lang) => `${base(lang)}trainers/${t.id}/`;
 export const theme = (t) => `g-${t.id}`;
 export const fmtSize = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 export const legend = (k) => (k === '-' ? '−' : k);
+export const isVideo = (v) => /^[\w-]{11}$/.test(v || '');
+export const filmUrl = (v, play) => `https://www.youtube-nocookie.com/embed/${v}?rel=0${play ? '&autoplay=1' : ''}`;
 export const newest = (list) => list.filter((t) => !t.hidden).sort((a, b) => b.updated.localeCompare(a.updated) || a.title.localeCompare(b.title));
 /** Game titles are set in the display face and sized by length. */
 export const titleClass = (s) => { const word = Math.max(...s.split(/\s+/).map((x) => x.length)); return `game-title${s.length > 30 || word > 13 ? ' long' : s.length > 17 || word > 9 ? ' mid' : ''}${/[\u0400-\u04ff]/.test(s) ? ' cy' : ''}`; };
@@ -25,7 +27,7 @@ export function pick(t, lang, page = false) {
   return html`${head}
 <p class="facts"><span class="state">${L.status[t.status] || L.status.stable}</span><span>${`${t.platform} ${t.gameVersion}`.trim()}</span><span>${L.count(t.keys.length)}</span>${t.file ? html`<span>${fmtSize(t.size)}</span>` : ''}</p>
 <p class="about">${tx(t.summary, lang)}</p>
-<div class="go">${download(t, L)}${page ? '' : html`<a class="button quiet" href="${pageOf(t, lang)}">${L.details}</a>`}</div>`;
+<div class="go">${download(t, L)}${page ? '' : html`<a class="button quiet" href="${pageOf(t, lang)}">${L.details}</a>`}${!page && isVideo(t.video) ? html`<a class="button quiet" href="https://www.youtube.com/watch?v=${t.video}" data-film="${t.video}">${L.watch}</a>` : ''}</div>`;
 }
 export const menu = (t, lang) => html`<h2>${T[lang].cheats}</h2>
 <ul>${t.keys.map((k) => html`<li><button type="button" aria-pressed="false" data-key="${k.key}" data-desc="${tx(k.desc, lang) || k.name}"><span class="cap">${legend(k.key)}</span><span>${k.name}</span><b aria-hidden="true">OFF</b></button></li>`)}</ul>

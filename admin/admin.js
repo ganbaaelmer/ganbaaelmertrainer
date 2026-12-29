@@ -86,6 +86,7 @@ function form(t) {
       field('Trainer-ийн хувилбар', t.version, (v) => { t.version = v.trim(); }), field('Шинэчилсэн', t.updated, (v) => { t.updated = v; }, { type: 'date' }),
       field('Дэлгүүр', t.platform, (v) => { t.platform = v; }, { hint: 'Steam' }), field('Тоглоомын хувилбар', t.gameVersion, (v) => { t.gameVersion = v; }),
       field('Steam App ID', t.steam, (v) => { v = v.trim(); if (v) t.steam = v; else delete t.steam; }, { hint: '3768760' }),
+      field('Албан ёсны трейлер (YouTube)', t.video, (v) => { v = v.trim(); v = /(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/.exec(v)?.[1] || v; if (v) t.video = v; else delete t.video; }, { hint: 'https://www.youtube.com/watch?v=…' }),
       select('Төлөв', t.status, Object.entries(T.mn.status), (v) => { t.status = v; }),
       both('Товч танилцуулга', () => t.summary, (v) => { t.summary = v; }, { area: 3, class: 'full' })),
       check('Сайтаас нуух', !!t.hidden, (v) => { if (v) t.hidden = true; else delete t.hidden; })),

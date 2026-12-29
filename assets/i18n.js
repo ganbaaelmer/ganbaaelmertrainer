@@ -25,7 +25,7 @@ export const T = {
       ['The game was updated and a cheat stopped working.', 'A cheat marked N/A does not fit the new version of the game. The game’s page shows which version the trainer was made for.'],
     ],
     contact: 'Contact', legal: 'A personal project. Not affiliated with or endorsed by any game’s developer or publisher. The background pictures were made for this site and are not from the games.', admin: 'Admin',
-    notes: 'Before you use it', official: 'The game on Steam', file: 'File', news: 'What’s new', more: 'Other games', key: 'Numpad',
+    notes: 'Before you use it', official: 'The game on Steam', film: 'Official trailer', watch: 'Watch the trailer', close: 'Close', file: 'File', news: 'What’s new', more: 'Other games', key: 'Numpad',
     specs: { store: 'Store', game: 'Game version', trainer: 'Trainer version', updated: 'Updated', system: 'System', file: 'File', sha: 'SHA-256' }, copy: 'Copy SHA-256', copied: 'Copied', copyFail: 'Could not copy', failed: 'The game could not be loaded. Check your connection and reload the page.',
   },
   mn: {
@@ -50,7 +50,7 @@ export const T = {
       ['Тоглоом шинэчлэгдээд нэг боломж ажиллахаа больчихлоо.', 'N/A гэсэн мөр тоглоомын шинэ хувилбарт таарахгүй байна гэсэн үг. Ямар хувилбарт зориулсныг тоглоомын хуудсан дээр бичсэн байгаа.'],
     ],
     contact: 'Холбоо барих', legal: 'Хувийн төсөл. Тоглоомуудын бүтээгч, эзэмшигчидтэй холбоогүй. Арын зургууд нь тоглоомынх биш, энэ сайтад зориулж бүтээсэн.', admin: 'Админ',
-    notes: 'Анхаарах зүйл', official: 'Тоглоом Steam дээр', file: 'Файл', news: 'Өөрчлөлтүүд', more: 'Бусад тоглоом', key: 'Numpad',
+    notes: 'Анхаарах зүйл', official: 'Тоглоом Steam дээр', film: 'Албан ёсны трейлер', watch: 'Трейлер үзэх', close: 'Хаах', file: 'Файл', news: 'Өөрчлөлтүүд', more: 'Бусад тоглоом', key: 'Numpad',
     specs: { store: 'Дэлгүүр', game: 'Тоглоомын хувилбар', trainer: 'Trainer-ийн хувилбар', updated: 'Шинэчилсэн', system: 'Систем', file: 'Файл', sha: 'SHA-256' }, copy: 'SHA-256 хуулах', copied: 'Хуулсан', copyFail: 'Хуулж чадсангүй', failed: 'Тоглоом ачаалагдсангүй. Интернэтээ шалгаад хуудсаа дахин ачаална уу.',
   },
 };

@@ -2,7 +2,7 @@
 // Runs in the admin page on publish and in Node (tools/build.mjs).
 import { look } from '../assets/art.js';
 import { LANGS, T, tx } from '../assets/i18n.js';
-import { base, card, fmtSize, html, legend, menu, newest, pageOf, pick, raw, theme, tile } from '../assets/render.js';
+import { base, card, filmUrl, fmtSize, html, isVideo, legend, menu, newest, pageOf, pick, raw, theme, tile } from '../assets/render.js';
 export const SITE = 'https://ganbaaelmertrainer.online';
 const ld = (o) => raw(`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c')}</script>`);
 
@@ -12,7 +12,7 @@ function shell({ lang, path, title, about, cls, art, image, script, structured, 
 <html lang="${lang}" class="${cls}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src https://store.steampowered.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src https://store.steampowered.com https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>${title}</title>
 <meta name="description" content="${about}">
 <link rel="canonical" href="${url(lang)}">
@@ -54,6 +54,7 @@ ${games.length > 1 ? html`<div class="rail" id="rail" role="group" aria-label="$
 ${games.length > 3 ? html`<div class="tools"><input class="find" id="find" type="search" placeholder="${L.find}" aria-label="${L.find}" autocomplete="off">${stores.length > 1 ? html`<div class="chips">${chip('store', '', L.all, true)}${stores.map((s) => chip('store', s, s))}</div>` : ''}<div class="chips">${chip('sort', 'new', L.newest, true)}${chip('sort', 'az', L.az)}</div></div>
 ` : ''}<ul class="games" id="list">${games.map((g) => card(g, lang))}<li class="slot"><h3>${L.next}</h3><p class="fine">${L.nextText}</p>${contact ? html`<a href="${contact}">${L.ask}</a>` : ''}</li>${Array.from({ length: spare - 1 }, () => html`<li class="slot" aria-hidden="true"></li>`)}</ul>
 <p class="none" id="none" hidden>${L.none}</p></section>
+<dialog id="film" aria-label="${L.film}"><button type="button" class="link">${L.close}</button></dialog>
 <section class="block wrap split"><h2>${L.what}</h2><p class="about">${L.whatText}</p></section>
 <section class="block wrap" id="how"><h2>${L.how}</h2>
 <ol class="steps">${L.steps.map(([h, p]) => html`<li><h3>${h}</h3><p>${p}</p></li>`)}</ol></section>
@@ -68,7 +69,8 @@ function gamePage(t, games, lang, contact) {
   const specs = [[S.store, t.platform], [S.game, t.gameVersion], [S.trainer, t.version], [S.updated, t.updated], [S.system, 'Windows 64-bit'], [S.file, t.file && `${t.file.split('/').pop()}, ${fmtSize(t.size)}`]].filter(([, v]) => v);
   const body = html`<section class="stage short">${stageArt(t)}<div class="wrap"><div class="pick">${pick(t, lang, true)}</div></div></section>
 <div class="block wrap detail"><div>
-${/^\d+$/.test(t.steam || '') ? html`<section><h2>${L.official}</h2><iframe class="steam" src="https://store.steampowered.com/widget/${t.steam}/" title="${t.title}, Steam" loading="lazy"></iframe></section>
+${isVideo(t.video) ? html`<section><h2>${L.film}</h2><iframe class="film" src="${filmUrl(t.video)}" title="${t.title}, ${L.film}" loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></section>
+` : ''}${/^\d+$/.test(t.steam || '') ? html`<section><h2>${L.official}</h2><iframe class="steam" src="https://store.steampowered.com/widget/${t.steam}/" title="${t.title}, Steam" loading="lazy"></iframe></section>
 ` : ''}<section><h2>${L.cheats}</h2><ul class="cheats">${t.keys.map((k) => html`<li><span class="cap"><span class="sr">${L.key} </span>${legend(k.key)}</span><div><h3>${k.name}</h3>${tx(k.desc, lang) ? html`<p>${tx(k.desc, lang)}</p>` : ''}</div></li>`)}</ul></section></div><div>
 ${notes.length ? html`<section><h2>${L.notes}</h2><ul class="notes">${notes.map((n) => html`<li>${n}</li>`)}</ul></section>
 ` : ''}<section><h2>${L.file}</h2><dl class="specs">${specs.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}${t.sha256 ? html`<div><dt>${S.sha}</dt><dd><span id="sha">${t.sha256}</span><br><button type="button" class="link" id="copy" data-done="${L.copied}" data-fail="${L.copyFail}">${L.copy}</button></dd></div>` : ''}</dl></section>

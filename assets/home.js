@@ -1,5 +1,5 @@
 import { look } from './art.js';
-import { menu, newest, pageOf, pick, theme } from './render.js';
+import { filmUrl, menu, newest, pageOf, pick, theme } from './render.js';
 import { L, lang } from './site.js';
 const $ = (s) => document.querySelector(s);
 const rail = $('#rail'); const tiles = rail ? [...rail.children] : [];
@@ -9,6 +9,15 @@ const load = () => (games ??= fetch('/data/trainers.json', { cache: 'no-cache' }
 /* The cheat menu: click a row or press the real numpad key. */
 const flip = (b) => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.lastElementChild.textContent = on ? 'ON' : 'OFF'; $('.say').textContent = b.dataset.desc; };
 $('#menu')?.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) flip(b); });
+
+/* The official trailer opens in a dialog; the player only loads when someone asks for it. */
+const film = $('#film');
+$('#pick').addEventListener('click', (e) => {
+  const a = e.target.closest('[data-film]'); if (!a || !film.showModal || e.ctrlKey || e.metaKey) return; e.preventDefault();
+  const f = document.createElement('iframe'); f.className = 'film'; f.title = L.film; f.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.src = filmUrl(a.dataset.film, true); film.append(f); film.showModal();
+});
+film.addEventListener('close', () => film.querySelector('iframe')?.remove());
+film.addEventListener('click', (e) => { if (e.target === film || e.target.closest('button')) film.close(); });
 
 /** Puts the new backdrop over the old one once it has loaded. */
 async function backdrop(src) {
@@ -31,7 +40,7 @@ rail?.addEventListener('pointerenter', () => load().catch(() => {}), { once: tru
 
 const onStage = () => scrollY < innerHeight * 0.8;
 addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.altKey || e.metaKey || e.target.matches?.('input,textarea,select')) return;
+  if (film.open || e.ctrlKey || e.altKey || e.metaKey || e.target.matches?.('input,textarea,select')) return;
   const key = { NumpadAdd: '+', NumpadSubtract: '-', NumpadMultiply: '*', NumpadDivide: '/', NumpadDecimal: '.' }[e.code] ?? /^Numpad(\d)$/.exec(e.code)?.[1];
   if (key !== undefined) { const b = onStage() && [...document.querySelectorAll('#menu button')].find((x) => x.dataset.key === key); if (b) { e.preventDefault(); if (!e.repeat) { flip(b); b.scrollIntoView({ block: 'nearest' }); } } }
   else if ((e.code === 'ArrowRight' || e.code === 'ArrowLeft') && tiles.length && onStage()) { e.preventDefault(); step(e.code === 'ArrowRight' ? 1 : -1); }
