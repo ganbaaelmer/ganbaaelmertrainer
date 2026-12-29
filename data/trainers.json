@@ -9,22 +9,82 @@
       "status": "beta",
       "updated": "2026-12-30",
       "summary": "Кампанит ажилд зориулсан 11 боломж. Суулгах шаардлагагүй, нэг exe файл.",
-      "file": "",
-      "size": 0,
-      "sha256": "",
+      "file": "downloads/007-first-light/FirstLightTrainer-1.1.zip",
+      "size": 216537,
+      "sha256": "b39b9d5b4d14d0ab3b595f0838594ffc15261fc919a9b5a6ff110047dc1e3f88",
       "keys": [
-        { "key": "1", "short": "Амь", "name": "Unlimited Health", "desc": "Цохилт, сум, уналт амийг чинь бууруулахгүй." },
-        { "key": "2", "short": "Instinct", "name": "Unlimited Instinct", "desc": "Instinct дуусахгүй, үргэлж дүүрэн." },
-        { "key": "3", "short": "Сум", "name": "Unlimited Ammo", "desc": "Нөөц сум дуусахгүй. Цэнэглэх шаардлага хэвээр." },
-        { "key": "4", "short": "Магазин", "name": "No Reload", "desc": "Магазин хоосрохгүй тул цэнэглэх шаардлагагүй." },
-        { "key": "5", "short": "Оновч", "name": "Super Accuracy", "desc": "Сум яг онилсон цэг рүүгээ явна." },
-        { "key": "6", "short": "Савалтгүй", "name": "No Recoil", "desc": "Буудахад буу дээш савахгүй." },
-        { "key": "7", "short": "Далд", "name": "Stealth Mode", "desc": "Дайснууд чамайг анзаарахгүй." },
-        { "key": "8", "short": "Цахилгаан", "name": "Q-Lens: Unlimited Electricity", "desc": "Q-Lens-ийн цахилгаан дуусахгүй." },
-        { "key": "9", "short": "Хими", "name": "Q-Lens: Unlimited Chemical", "desc": "Q-Lens-ийн химийн бодис дуусахгүй." },
-        { "key": "0", "short": "Нэг цохилт", "name": "Super Damage", "desc": "Чиний цохилт, сум 1000 дахин хүчтэй. Энгийн иргэдэд ч үйлчилнэ, болгоомжтой." },
-        { "key": "+", "short": "Хурдан", "name": "Game Speed +", "desc": "Ctrl + Alt-тай хамт дарна. Тоглоомын хурдыг 4 дахин хүртэл нэмнэ." },
-        { "key": "-", "short": "Удаан", "name": "Game Speed −", "desc": "Ctrl + Alt-тай хамт дарна. Тоглоомын хурдыг 4 дахин хүртэл удаашруулна." }
+        {
+          "key": "1",
+          "short": "Амь",
+          "name": "Unlimited Health",
+          "desc": "Цохилт, сум, уналт амийг чинь бууруулахгүй."
+        },
+        {
+          "key": "2",
+          "short": "Instinct",
+          "name": "Unlimited Instinct",
+          "desc": "Instinct дуусахгүй, үргэлж дүүрэн."
+        },
+        {
+          "key": "3",
+          "short": "Сум",
+          "name": "Unlimited Ammo",
+          "desc": "Нөөц сум дуусахгүй. Цэнэглэх шаардлага хэвээр."
+        },
+        {
+          "key": "4",
+          "short": "Магазин",
+          "name": "No Reload",
+          "desc": "Магазин хоосрохгүй тул цэнэглэх шаардлагагүй."
+        },
+        {
+          "key": "5",
+          "short": "Оновч",
+          "name": "Super Accuracy",
+          "desc": "Сум яг онилсон цэг рүүгээ явна."
+        },
+        {
+          "key": "6",
+          "short": "Савалтгүй",
+          "name": "No Recoil",
+          "desc": "Буудахад буу дээш савахгүй."
+        },
+        {
+          "key": "7",
+          "short": "Далд",
+          "name": "Stealth Mode",
+          "desc": "Дайснууд чамайг анзаарахгүй."
+        },
+        {
+          "key": "8",
+          "short": "Цахилгаан",
+          "name": "Q-Lens: Unlimited Electricity",
+          "desc": "Q-Lens-ийн цахилгаан дуусахгүй."
+        },
+        {
+          "key": "9",
+          "short": "Хими",
+          "name": "Q-Lens: Unlimited Chemical",
+          "desc": "Q-Lens-ийн химийн бодис дуусахгүй."
+        },
+        {
+          "key": "0",
+          "short": "Нэг цохилт",
+          "name": "Super Damage",
+          "desc": "Чиний цохилт, сум 1000 дахин хүчтэй. Энгийн иргэдэд ч үйлчилнэ, болгоомжтой."
+        },
+        {
+          "key": "+",
+          "short": "Хурдан",
+          "name": "Game Speed +",
+          "desc": "Ctrl + Alt-тай хамт дарна. Тоглоомын хурдыг 4 дахин хүртэл нэмнэ."
+        },
+        {
+          "key": "-",
+          "short": "Удаан",
+          "name": "Game Speed −",
+          "desc": "Ctrl + Alt-тай хамт дарна. Тоглоомын хурдыг 4 дахин хүртэл удаашруулна."
+        }
       ],
       "notes": [
         "TacSim, Arenas горимд trainer өөрөө унтарна. Тэдгээр горимын оноо онлайн самбарт ордог.",
@@ -32,8 +92,16 @@
         "Скрипттэй үзэгдэл гацвал Unlimited Health болон Super Damage-ийг түр унтраагаарай."
       ],
       "changelog": [
-        { "version": "1.1", "date": "2026-12-30", "text": "TacSim дотор өөрөө унтардаг болсон. Super Damage, Unlimited Health асахгүй байсан алдааг зассан." },
-        { "version": "1.0", "date": "2026-12-29", "text": "Анхны хувилбар." }
+        {
+          "version": "1.1",
+          "date": "2026-12-30",
+          "text": "TacSim дотор өөрөө унтардаг болсон. Super Damage, Unlimited Health асахгүй байсан алдааг зассан."
+        },
+        {
+          "version": "1.0",
+          "date": "2026-12-29",
+          "text": "Анхны хувилбар."
+        }
       ]
     }
   ]
