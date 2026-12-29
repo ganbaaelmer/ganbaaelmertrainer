@@ -107,7 +107,7 @@ footer{margin-top:clamp(4rem,8vw,7rem);border-top:1px solid var(--line);padding-
 
 /* One trainer */
 .film{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
-.steam{display:block;width:100%;max-width:646px;height:190px;border:0}
+.steam{display:block;width:100%;max-width:646px;height:190px;border:0;color-scheme:light}
 .stage.short{min-height:min(44rem,82svh)}.stage.short>.wrap{grid-template:1fr/minmax(0,1fr)}
 .detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,23rem);gap:3.5rem clamp(2.5rem,6vw,6rem);align-items:start}
 .detail>div{display:grid;gap:3.5rem}.detail h2{font-size:clamp(1.6rem,1.3rem + 1vw,2.1rem);margin-bottom:1.1rem}
