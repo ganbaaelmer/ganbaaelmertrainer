@@ -360,7 +360,9 @@
           "mn": "Зөвхөн ганц тоглогчтой түүхэнд зориулагдана. Legends онлайн горимд ажиллахгүй."
         }
       ],
-      "changelog": []
+      "changelog": [],
+      "accent": "#fdb235",
+      "cover": "covers/ghost-of-tsushima-directors-cut-d8822c36.webp"
     }
   ]
 }
