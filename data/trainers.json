@@ -8,7 +8,7 @@
       "gameVersion": "1.4.1",
       "steam": "3768760",
       "video": "jfRZRwu4aEc",
-      "version": "1.4",
+      "version": "1.5",
       "status": "beta",
       "updated": "2026-12-30",
       "summary": {
@@ -16,9 +16,9 @@
         "mn": "Кампанит ажилд дуусдаггүй амь, сум, цэнэглэлтгүй буудлага, далд горим зэрэг. Нэг жижиг файл, суулгах шаардлагагүй."
       },
       "art": "spy",
-      "file": "downloads/007-first-light/FirstLightTrainer-1.4.zip",
-      "size": 235441,
-      "sha256": "373d847977b17baaea1c23bde17c20ef1ec889a1230d681e25c2f9752aea81b7",
+      "file": "downloads/007-first-light/FirstLightTrainer-1.5.zip",
+      "size": 245403,
+      "sha256": "394a760e4520d92cabc3df091eedf14546e17c1ed6e733a9224d8a947364ae18",
       "keys": [
         {
           "key": "1",
@@ -133,6 +133,14 @@
       ],
       "changelog": [
         {
+          "version": "1.5",
+          "date": "2026-12-30",
+          "text": {
+            "en": "The program has its own icon.",
+            "mn": "Программ өөрийн icon-той болсон."
+          }
+        },
+        {
           "version": "1.4",
           "date": "2026-12-30",
           "text": {
@@ -184,7 +192,7 @@
       "gameVersion": "build 53397",
       "steam": "4836540",
       "video": "UMB1ozu4Hvo",
-      "version": "1.2",
+      "version": "1.3",
       "status": "beta",
       "updated": "2026-12-30",
       "summary": {
@@ -192,9 +200,9 @@
         "mn": "Ганцаараа тоглоход дуусдаггүй нөөц, шууд бэлэн болох цэрэг, хүлээлтгүй чадвар зэрэг. Нэг жижиг файл, суулгах шаардлагагүй."
       },
       "art": "front",
-      "file": "downloads/company-of-heroes-3-final-stand/CoH3FinalStandTrainer-1.2.zip",
-      "size": 234571,
-      "sha256": "ff980411f4795df8e140ac68afa1f4058776bd795ba20f6ad62bec6820af5711",
+      "file": "downloads/company-of-heroes-3-final-stand/CoH3FinalStandTrainer-1.3.zip",
+      "size": 246091,
+      "sha256": "d304d186aa7a1232f366b43a50e51d47a102d186367037ec832a8f8e3566b955",
       "keys": [
         {
           "key": "1",
@@ -214,14 +222,6 @@
         },
         {
           "key": "3",
-          "name": "Unlimited Command Points",
-          "desc": {
-            "en": "You always have command points to spend.",
-            "mn": "Command point дуусахгүй."
-          }
-        },
-        {
-          "key": "4",
           "name": "No Costs, No Cooldowns",
           "desc": {
             "en": "Units, buildings and abilities cost nothing, and abilities are ready again at once.",
@@ -229,7 +229,7 @@
           }
         },
         {
-          "key": "5",
+          "key": "4",
           "name": "Instant Build and Recruit",
           "desc": {
             "en": "Buildings and units are ready almost at once.",
@@ -237,7 +237,7 @@
           }
         },
         {
-          "key": "6",
+          "key": "5",
           "name": "Population Cap 999",
           "desc": {
             "en": "Raises your population cap to 999.",
@@ -245,11 +245,19 @@
           }
         },
         {
-          "key": "7",
+          "key": "6",
           "name": "One-Hit Kills",
           "desc": {
             "en": "Every enemy unit and building falls to a single hit.",
             "mn": "Дайсны цэрэг, барилга нэг цохилтод унана."
+          }
+        },
+        {
+          "key": "9",
+          "name": "Command Points +1",
+          "desc": {
+            "en": "Gives one command point each time. The 0 button in the trainer takes them all away.",
+            "mn": "Дарах бүрд нэг command point өгнө. Trainer доторх 0 товч бүгдийг арилгана."
           }
         },
         {
@@ -284,6 +292,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "1.3",
+          "date": "2026-12-30",
+          "text": {
+            "en": "Command points are now given one at a time with Numpad 9. A full stock kept opening upgrade choices. The program has its own icon.",
+            "mn": "Command point-ыг Numpad 9-өөр нэг нэгээр нь өгдөг болсон. Дүүрэн байхад сонголтын цонх тасралтгүй гардаг байсан. Программ өөрийн icon-той болсон."
+          }
+        },
         {
           "version": "1.2",
           "date": "2026-12-30",
