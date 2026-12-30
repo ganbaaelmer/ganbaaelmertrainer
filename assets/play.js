@@ -118,7 +118,7 @@ function hud() {
   const u = canvas.clientWidth / W, f = Math.max(15, 14 / u), m = f; g.textBaseline = 'middle'; const label = (t, x, y, al = 'left') => { g.font = `600 ${f}px 'Golos Text',sans-serif`; g.textAlign = al; g.fillStyle = '#fff'; g.fillText(t, x, y); }, num = (t, x, y, al) => { g.font = `700 ${f + 6}px Tektur,'Golos Text',sans-serif`; g.textAlign = al; g.fillStyle = '#fff'; g.fillText(t, x, y); };
   const w = Math.min(230, W * 0.36); const top = m + f * 1.25; label(P.hp, m, m + 6); g.fillStyle = '#170a3a'; bevel(m, top, w, 16, 6); g.fill(); if (s.hp > 0) { g.fillStyle = on[1] ? C[1] : s.hp < 35 ? '#ff5f6d' : C[5]; bevel(m, top, Math.max(14, w * s.hp / 100), 16, 6); g.fill(); }
   label(P.score, W - m, m + 6, 'right'); num(String(s.score), W - m, m + f * 1.8, 'right');
-  const y = H - 16; const ammo = s.reload > 0 ? P.reloading : `${on[3] ? MAG : s.mag} / ${on[2] ? '∞' : s.reserve}`; label(P.ammo, m, y); const x = m + g.measureText(P.ammo).width + 12; if (s.reload > 0) label(ammo, x, y); else num(ammo, x, y, 'left');
+  const y = H - 16; const ammo = s.reload > 0 ? P.reloading : `${on[3] ? MAG : s.mag} / ${on[2] ? '∞' : s.reserve}`; const left = m + 12 / u; label(P.ammo, left, y); const x = left + g.measureText(P.ammo).width + 12; if (s.reload > 0) label(ammo, x, y); else num(ammo, x, y, 'left');
   if (speed !== 1) num(`${speed}×`, W - m, y, 'right');
 }
 function draw() {

@@ -162,6 +162,6 @@ footer{margin-top:clamp(4rem,8vw,7rem);border-top:1px solid var(--line);padding-
   .go,.go .button{width:100%}.steps{grid-template-columns:minmax(0,1fr)}.steps li{grid-template-columns:4rem 1fr;gap:.35rem 1rem}.steps li::before{grid-row:1/3;width:3.4rem;height:3.4rem;font-size:1.9rem}.screen{aspect-ratio:1/1.05}.told{min-height:3.4rem;gap:1rem}#hint{font-size:1.0625rem}.desk{padding:.75rem}
   .poster{padding:.8rem}.games{gap:1.5rem .9rem}.rail button{flex-basis:9rem;height:5rem;font-size:.8125rem}
 }
-@media (max-width:23.5rem){.top nav a:nth-child(2){display:none}.poster h3{font-size:1.2rem}}
+@media (max-width:23.5rem){.top nav a:nth-child(2){display:none}.poster h3{font-size:1.2rem}.key{padding-inline:.4rem}.key span{font-size:.6875rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 .nb{white-space:nowrap}
