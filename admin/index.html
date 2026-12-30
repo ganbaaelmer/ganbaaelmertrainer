@@ -12,16 +12,25 @@
 <header class="top solid"><div class="wrap"><a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="34" height="34"><span>Ganbaa Elmer <i>Trainer</i></span></a><button class="x" id="out" type="button" hidden>Гарах</button></div></header>
 <main class="wrap admin">
   <p class="msg" id="msg" role="status" hidden></p>
-  <form id="login">
+  <form id="unlock" hidden>
     <h1>Админаар нэвтрэх</h1>
-    <p>Зөвхөн сайтын repo-д бичих эрхтэй GitHub token-оор нэвтэрнэ. Token энэ цонхонд л хадгалагдаж, цонх хаагдахад устна.</p>
     <input type="text" autocomplete="username" value="ganbaaelmer" hidden>
-    <label><span>GitHub token</span><input id="token" type="password" autocomplete="current-password" required></label>
+    <label><span>Нууц код</span><input id="code" type="password" inputmode="numeric" autocomplete="current-password" required></label>
     <div><button class="button" type="submit">Нэвтрэх</button></div>
-    <details><summary>Token яаж авах вэ?</summary><ol>
+    <div><button class="x" id="reset" type="button">Кодоо мартсан эсвэл token солих</button></div>
+  </form>
+  <form id="login" hidden>
+    <h1>Энэ төхөөрөмжийг тохируулах</h1>
+    <p>Нэг л удаа хийнэ. Дараа нь зөвхөн нууц кодоороо нэвтэрнэ.</p>
+    <ol>
       <li><a id="token-link" target="_blank" rel="noopener">GitHub-ийн token үүсгэх хуудсыг нээ</a>. Нэр, эрх нь бөглөгдсөн байна.</li>
       <li>Repository access хэсэгт Only select repositories сонгоод ganbaaelmertrainer-ийг заа.</li>
-      <li>Generate token дараад гарсан token-ийг хуулж авна. Нууц үг шиг хадгал.</li></ol></details>
+      <li>Generate token дараад гарсан token-ийг хуулж, доор тавь.</li></ol>
+    <input type="text" autocomplete="username" value="ganbaaelmer" hidden>
+    <label><span>GitHub token</span><input id="token" type="password" autocomplete="off" placeholder="github_pat_…" required></label>
+    <label><span>Нууц код, 4-өөс дээш тэмдэгт</span><input id="newcode" type="password" minlength="4" autocomplete="new-password" required></label>
+    <div><button class="button" type="submit">Хадгалаад нэвтрэх</button></div>
+    <p class="fine">Token энэ browser-т кодоор чинь шифрлэгдэж хадгалагдана. Өөр төхөөрөмж дээр код дангаараа ажиллахгүй.</p>
   </form>
   <div id="panel" hidden>
     <div class="bar"><button class="button" id="publish" type="button" disabled>Нийтлэх</button><p id="state"></p></div>

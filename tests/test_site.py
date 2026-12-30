@@ -91,7 +91,7 @@ def test_seo_and_links() -> None:
         assert f'hreflang="{"en" if path.startswith("/mn/") else "mn"}" href="{HOST}{other}"' in s and 'hreflang="x-default"' in s
         json.loads(re.search(r'ld\+json">(.+?)</script>', s)[1])
         for link in re.findall(r'(?:href|src)="(/[^"]*)"', s):
-            target = ROOT / link.split("#")[0].lstrip("/")
+            target = ROOT / re.split("[?#]", link)[0].lstrip("/")
             assert target.is_file() or (target / "index.html").is_file(), f"{f}: {link}"
     found = {e.text for e in ElementTree.parse(ROOT / "sitemap.xml").iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
     assert found == urls and "Sitemap:" in (ROOT / "robots.txt").read_text() and "noindex" in (ROOT / "admin/index.html").read_text()
@@ -157,21 +157,39 @@ class FakeGitHub:
         assert r.method == "PATCH" and body["force"] is False; self.head = body["sha"]; ok({})
 
 
+CODE = "7319"
+
+
+def sign_in(page: Page) -> None:
+    page.fill("#token", "good"); page.fill("#newcode", CODE); page.click("#login [type=submit]"); expect(page.locator("#panel")).to_be_visible()
+
+
+def test_admin_code(page: Page, site: str) -> None:
+    page.route("https://api.github.com/**", FakeGitHub()); page.goto(f"{site}/admin/"); expect(page.locator("#unlock")).to_be_hidden(); msg = page.locator("#msg")
+    for token, message in (("bad", "Token буруу"), ("read", "бичих эрхгүй"), ("ghp_everything", "бүх repo-д")):
+        page.fill("#token", token); page.fill("#newcode", CODE); page.click("#login [type=submit]"); expect(msg).to_contain_text(message)
+    assert page.evaluate("localStorage.length") == 0
+    sign_in(page); page.click("#out"); expect(page.locator("#unlock")).to_be_visible()
+    kept = page.evaluate("JSON.stringify([{...localStorage}, {...sessionStorage}])"); assert "good" not in kept and CODE not in kept
+    page.fill("#code", CODE); page.keyboard.press("Enter"); expect(page.locator("#panel")).to_be_visible(); page.reload(); expect(page.locator("#panel")).to_be_visible(); page.click("#out")
+    for left in (4, 3, 2, 1):
+        page.fill("#code", "0000"); page.keyboard.press("Enter"); expect(msg).to_contain_text(f"{left} оролдлого")
+    page.fill("#code", "0000"); page.keyboard.press("Enter"); expect(page.locator("#login")).to_be_visible(); assert page.evaluate("localStorage.length") == 0
+
+
 def test_admin(page: Page, site: str) -> None:
     gh = FakeGitHub(); page.route("https://api.github.com/**", gh); page.goto(f"{site}/admin/")
-    for token, message in (("bad", "Token буруу"), ("read", "бичих эрхгүй")):
-        page.fill("#token", token); page.click("#login button"); expect(page.locator("#msg")).to_contain_text(message)
-    page.fill("#token", "good"); page.click("#login button"); expect(page.locator("#panel")).to_be_visible()
+    sign_in(page)
     done = page.locator("#msg.ok"); first = TRAINERS[0]["id"]
     def publish() -> None: page.click("#publish"); expect(done).to_be_visible(); expect(page.locator("#state")).to_have_text("Бүх өөрчлөлт нийтлэгдсэн")
 
     page.locator('.grid label:has-text("Trainer-ийн хувилбар") input').fill("9.9")
-    page.set_input_files('input[accept=".zip,.exe"]', {"name": "Шинэ Trainer 9.9.zip", "mimeType": "application/zip", "buffer": b"PK" + b"x" * 5000}); expect(page.locator("text=Нийтлэхэд бэлэн")).to_be_visible(); publish()
+    page.set_input_files('input[accept=".zip,.exe"]', {"name": "Шинэ Trainer 9.9.zip", "mimeType": "application/zip", "buffer": b"PK" + b"x" * 5000}); expect(page.locator(".drop >> text=Нийтлэхэд бэлэн")).to_be_visible(); publish()
     t = gh.data()[0]; assert t["version"] == "9.9" and gh.read(t["file"])[:2] == b"PK" and t["sha256"] == hashlib.sha256(gh.read(t["file"])).hexdigest()
     assert TRAINERS[0]["file"] not in gh.files and "keep.txt" in gh.files and b"Trainer 9.9" in gh.read(f"trainers/{first}/index.html")
 
     page.click("#add"); page.click("#publish"); expect(page.locator("#msg.bad")).to_contain_text("нэр хоосон")
-    page.locator('.grid label:has-text("Тоглоомын нэр") input').fill("Test Game 2"); page.click("text=Товч нэмэх")
+    page.locator('.grid label:has-text("Тоглоомын нэр") input').fill("Test Game 2"); page.click("text=Cheat нэмэх")
     page.locator('.rows label:has-text("Товч") input').first.fill("1"); page.locator('.rows label:has-text("Нэр") input').first.fill("<img src=x onerror=alert(1)>"); publish()
     html = gh.read("trainers/test-game-2/index.html").decode(); assert "<img src=x" not in html and "&lt;img src=x" in html and "mn/trainers/test-game-2/index.html" in gh.files
 
@@ -181,4 +199,4 @@ def test_admin(page: Page, site: str) -> None:
 
     gh.files["data/trainers.json"] = gh.put(gh.read("data/trainers.json") + b"\n"); page.locator('.grid label:has-text("Trainer-ийн хувилбар") input').fill("10"); page.click("#publish")
     expect(page.locator("#msg.bad")).to_contain_text("өөр газраас өөрчлөгдсөн")
-    page.click("#out"); expect(page.locator("#login")).to_be_visible(); assert page.evaluate("sessionStorage.length + localStorage.length") == 0
+    page.click("#out"); expect(page.locator("#unlock")).to_be_visible(); assert page.evaluate("sessionStorage.length") == 0

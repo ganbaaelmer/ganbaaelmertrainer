@@ -7,6 +7,7 @@ Trainers for single-player PC games. Static site on GitHub Pages, English by def
 ├── index.html, mn/, trainers/, sitemap.xml, assets/games.css   # built from the data, do not edit
 ├── admin/                 # admin page
 │   ├── admin.js           #   form
+│   ├── vault.js           #   sign-in code: keeps the token encrypted in this browser
 │   ├── github.js          #   validation, one atomic commit per publish
 │   ├── pages.js           #   builds every page from the data
 │   └── cover.js           #   resizes covers, picks colours
@@ -16,6 +17,8 @@ Trainers for single-player PC games. Static site on GitHub Pages, English by def
 └── tools/build.mjs        # node tools/build.mjs
 ```
 
-Add a game: open `/admin/`, sign in with a fine-grained GitHub token for this repository (Contents: read and write), press **Trainer нэмэх**, then **Нийтлэх**.
+Add a game: open `/admin/`, press **Trainer нэмэх**, drop in the picture and the file, then **Нийтлэх**.
+
+First visit on a device: paste a fine-grained GitHub token for this repository (Contents: read and write) and choose a code. The token is kept in that browser, encrypted with the code (`admin/vault.js`), and later visits need only the code. Five wrong codes erase it. The code is never part of the site.
 
 After changing a template by hand run `node tools/build.mjs` and `pytest tests`.

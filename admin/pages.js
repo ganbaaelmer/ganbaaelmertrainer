@@ -6,7 +6,7 @@ import { base, card, filmUrl, fmtSize, html, isVideo, legend, menu, newest, page
 export const SITE = 'https://ganbaaelmertrainer.online';
 const ld = (o) => raw(`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c')}</script>`);
 
-function shell({ lang, path, title, about, cls, art, image, script, structured, body, contact }) {
+function shell({ lang, path, title, about, cls, art, image, script, structured, body, contact, stamp }) {
   const L = T[lang]; const url = (l) => SITE + base(l) + path; const other = LANGS.find((l) => l !== lang); const home = base(lang);
   return `${html`<!doctype html>
 <html lang="${lang}" class="${cls}">
@@ -22,7 +22,7 @@ ${LANGS.map((l) => html`<link rel="alternate" hreflang="${l}" href="${url(l)}">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/icon-180.png">
 <link rel="preload" href="/assets/fonts/tektur-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 ${art ? html`<link rel="preload" href="${art}" as="image" fetchpriority="high">
-` : ''}<link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/games.css">
+` : ''}<link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/games.css?v=${stamp}">
 <script type="module" src="/assets/${script}"></script>
 ${ld(structured)}
 </head>
@@ -40,7 +40,7 @@ ${body}
 }
 const stageArt = (t) => html`<div class="art" id="art">${t ? html`<img class="on" src="${look(t).wide}" alt="" fetchpriority="high">` : ''}</div>`;
 
-function homePage(games, lang, contact) {
+function homePage(games, lang, { contact, stamp }) {
   const L = T[lang]; const t = games[0]; const stores = [...new Set(games.map((g) => g.platform).filter(Boolean))].sort();
   const chip = (group, value, label, on) => html`<button type="button" data-${raw(group)}="${value}" aria-pressed="${on ? 'true' : 'false'}">${label}</button>`;
   const spare = Math.max(1, 4 - games.length);
@@ -60,11 +60,11 @@ ${games.length > 3 ? html`<div class="tools"><input class="find" id="find" type=
 <ol class="steps">${L.steps.map(([h, p]) => html`<li><h3>${h}</h3><p>${p}</p></li>`)}</ol></section>
 <section class="block wrap" id="faq"><h2>${L.faq}</h2>
 <div class="faq">${L.qa.map(([q, a]) => html`<details><summary>${q}</summary><p>${a}</p></details>`)}</div></section>`;
-  return shell({ lang, path: '', title: L.homeTitle, about: L.homeAbout, cls: t ? theme(t) : '', art: t && look(t).wide, image: '/assets/og.jpg', script: 'home.js', contact, body,
+  return shell({ lang, path: '', title: L.homeTitle, about: L.homeAbout, cls: t ? theme(t) : '', art: t && look(t).wide, image: '/assets/og.jpg', script: 'home.js', contact, stamp, body,
     structured: { '@type': 'WebSite', name: L.brand, url: SITE + base(lang), inLanguage: lang } });
 }
 
-function gamePage(t, games, lang, contact) {
+function gamePage(t, games, lang, { contact, stamp }) {
   const L = T[lang]; const S = L.specs; const notes = (t.notes || []).map((n) => tx(n, lang)).filter(Boolean); const log = t.changelog || []; const more = games.filter((g) => g !== t).slice(0, 4);
   const specs = [[S.store, t.platform], [S.game, t.gameVersion], [S.trainer, t.version], [S.updated, t.updated], [S.system, 'Windows 64-bit'], [S.file, t.file && `${t.file.split('/').pop()}, ${fmtSize(t.size)}`]].filter(([, v]) => v);
   const body = html`<section class="stage short">${stageArt(t)}<div class="wrap"><div class="pick">${pick(t, lang, true)}</div></div></section>
@@ -78,18 +78,21 @@ ${log.length ? html`<section><h2>${L.news}</h2><ul class="log">${log.map((c) => 
 <section class="block wrap"><h2>${L.how}</h2>
 <ol class="steps">${L.steps.map(([h, p]) => html`<li><h3>${h}</h3><p>${p}</p></li>`)}</ol></section>
 ${more.length ? html`<section class="block wrap"><h2>${L.more}</h2><ul class="games">${more.map((g) => card(g, lang))}</ul></section>` : ''}`;
-  return shell({ lang, path: `trainers/${t.id}/`, title: L.title(t), about: L.about(t), cls: theme(t), art: look(t).wide, image: t.cover ? look(t).wide : '/assets/og.jpg', script: 'page.js', contact, body,
+  return shell({ lang, path: `trainers/${t.id}/`, title: L.title(t), about: L.about(t), cls: theme(t), art: look(t).wide, image: t.cover ? look(t).wide : '/assets/og.jpg', script: 'page.js', contact, stamp, body,
     structured: { '@type': 'SoftwareApplication', name: `${t.title} trainer`, description: tx(t.summary, lang), applicationCategory: 'UtilitiesApplication', operatingSystem: 'Windows 10, Windows 11', softwareVersion: t.version, dateModified: t.updated, url: SITE + pageOf(t, lang), inLanguage: lang, isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' }, ...(t.file ? { downloadUrl: `${SITE}/${t.file}`, fileSize: fmtSize(t.size) } : {}) } });
 }
 
+/** Changes with the content, so a cached copy is never used for new colours. */
+const hash = (s) => { let h = 5381; for (const c of s) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
 /** path -> text for everything generated from the data. */
 export function build(data) {
   const games = newest(data.trainers); const out = new Map(); const contact = /^(https:\/\/|mailto:)/.test(data.contact || '') ? data.contact : ''; const map = [];
+  const css = games.map((t) => { const l = look(t); return `.${theme(t)}{--ground:${l.ground};--accent:${l.accent}}\n`; }).join(''); const extra = { contact, stamp: hash(css) };
   for (const lang of LANGS) {
-    const dir = base(lang).slice(1); out.set(`${dir}index.html`, homePage(games, lang, contact)); map.push([SITE + base(lang), games[0]?.updated]);
-    for (const t of games) { out.set(`${dir}trainers/${t.id}/index.html`, gamePage(t, games, lang, contact)); map.push([SITE + pageOf(t, lang), t.updated]); }
+    const dir = base(lang).slice(1); out.set(`${dir}index.html`, homePage(games, lang, extra)); map.push([SITE + base(lang), games[0]?.updated]);
+    for (const t of games) { out.set(`${dir}trainers/${t.id}/index.html`, gamePage(t, games, lang, extra)); map.push([SITE + pageOf(t, lang), t.updated]); }
   }
-  out.set('assets/games.css', games.map((t) => { const l = look(t); return `.${theme(t)}{--ground:${l.ground};--accent:${l.accent}}\n`; }).join(''));
+  out.set('assets/games.css', css);
   out.set('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${map.map(([u, d]) => `<url><loc>${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
   return out;
 }
