@@ -166,6 +166,26 @@ def test_mongolian(page: Page, site: str) -> None:
             assert t["mongol"]["file"] in box.locator("[download]").get_attribute("href") and "undefined" not in page.content()
 
 
+def test_download_counts(page: Page, many: str, site: str) -> None:
+    """Numbers come from the counter; without it, or at zero, nothing is said."""
+    first = TRAINERS[0]["id"]; page.goto(f"{site}/"); page.wait_for_timeout(300); expect(page.locator("[data-taken]:visible")).to_have_count(0)
+    page.route("**/api/downloads", lambda r: r.fulfill(json={first: {"trainer": 1234, "mongol": 5}, "g2": {"trainer": 2000, "mongol": 0}, "g3": {"trainer": 0, "mongol": 0}}))
+    page.goto(f"{many}/"); expect(page.locator("#pick [data-taken]")).to_have_text("1,234 downloads"); expect(page.locator(".total")).to_have_text("Downloaded 3,239 times so far"); expect(page.locator("#list [data-taken]:visible")).to_have_count(2)
+    page.click("[data-sort=top]"); expect(page.locator("#list .game").nth(0)).to_contain_text("Whiteout"); expect(page.locator("#list .game").nth(1)).to_contain_text(TRAINERS[0]["title"])
+    page.locator("#rail button").nth(1).click(); expect(page.locator("#pick [data-taken]")).to_be_hidden()
+    page.goto(f"{site}/mn/trainers/{first}/"); expect(page.locator(".pick [data-taken]")).to_have_text("1,234 удаа татсан"); expect(page.locator("#mongol [data-taken]")).to_have_text("5 удаа татсан")
+
+
+def test_game_page_actions(page: Page, site: str) -> None:
+    """Help after a click on Download, a link to pass on, and a trailer that only calls YouTube when it is asked for."""
+    asked: list[str] = []; page.on("request", lambda r: asked.append(r.url) if "youtube" in r.url else None); page.route("**/*youtube*/**", lambda r: r.fulfill(body="")); page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    t = TRAINERS[0]; page.goto(f"{site}/trainers/{t['id']}/"); expect(page.locator(".after:visible")).to_have_count(0)
+    with page.expect_download(): page.locator(".pick a[download]").click()
+    expect(page.locator(".pick .after")).to_be_visible(); expect(page.locator("#mongol .after")).to_be_hidden()
+    page.click("#share"); expect(page.locator("#share")).to_have_text("Link copied"); assert page.evaluate("navigator.clipboard.readText()") == f"{HOST}/trainers/{t['id']}/"
+    page.locator(".cue").scroll_into_view_if_needed(); assert asked == []; page.click(".cue"); expect(page.locator("iframe.film")).to_have_count(1); page.wait_for_timeout(200); assert any(t["video"] in u for u in asked)
+
+
 def test_old_links(page: Page, site: str) -> None:
     page.goto(f"{site}/trainer/?id={TRAINERS[0]['id']}"); page.wait_for_url(f"**/trainers/{TRAINERS[0]['id']}/")
 

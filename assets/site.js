@@ -19,3 +19,5 @@ if (!calm && matchMedia('(hover:hover)').matches) for (const p of document.query
 }
 const top = document.querySelector('.top'); const solid = () => top.classList.toggle('solid', scrollY > 24);
 addEventListener('scroll', solid, { passive: true }); solid();
+/* What to do with the file, as soon as someone takes it. */
+addEventListener('click', (e) => { const a = e.target.closest?.('a[download]'); const p = a?.closest('.pick,.tongue')?.querySelector('.after'); if (p) p.hidden = false; });

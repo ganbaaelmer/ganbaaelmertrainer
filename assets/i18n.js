@@ -4,7 +4,7 @@ const plural = (n) => `${n} ${n === 1 ? 'cheat' : 'cheats'}`;
 const names = (t, n) => t.keys.slice(0, n).map((k) => k.name).join(', ');
 export const T = {
   en: {
-    brand: 'Ganbaa Elmer Trainer', nav: ['Games', 'Try it', 'How to use', 'FAQ'], other: 'Монгол', skip: 'Skip to games',
+    brand: 'Ganbaa Elmer Trainer', nav: ['Games', 'Try it', 'How to use', 'FAQ'], other: 'Монгол', skip: 'Skip to content',
     homeTitle: 'Free Trainers for Single-Player PC Games | Ganbaa Elmer Trainer',
     homeAbout: 'Free trainers for single-player PC games. Unlimited health, ammo and more, switched on with one key. No installation, no account.',
     h1: 'Free trainers for single-player PC games',
@@ -14,6 +14,8 @@ export const T = {
     count: plural, status: { stable: 'Working', beta: 'In testing', broken: 'Being fixed', soon: 'Coming soon' }, making: 'In the works', download: 'Download trainer', soon: 'File coming soon', details: 'Details',
     pickGame: 'Choose a game', chosen: 'Selected game', cheats: 'Cheats', try: 'Press a numpad key to try the menu. This is only a preview; the cheats work in the trainer itself.',
     updated: { today: 'Updated today', yesterday: 'Updated yesterday', days: (n) => `Updated ${n} days ago`, on: (d) => `Updated ${d}` },
+    taken: (n, k) => `${n} ${k === 1 ? 'download' : 'downloads'}`, takenAll: (n, k) => `Downloaded ${n} ${k === 1 ? 'time' : 'times'} so far`, popular: 'Most downloaded', share: 'Copy link', shareTo: 'Send to a friend', shared: 'Link copied',
+    after: 'Your download is starting. Unzip it and open the .exe file. If Windows warns you, compare the SHA-256 first, then choose More info and Run anyway.',
     games: 'Games', find: 'Search for a game', all: 'All', newest: 'Newest', az: 'A to Z', none: 'No trainer by that name yet. Try another word.',
     next: 'Next game', nextText: 'More trainers are on the way.', ask: 'Request a game', empty: 'The first trainer is coming soon',
     what: 'What is a trainer?', whatText: 'A trainer is a small Windows program that runs next to your game. It can stop your health from dropping, keep your ammo full or slow down time. Press a key to turn a cheat on and press it again to turn it off. Your game files are never changed.',
@@ -39,7 +41,7 @@ export const T = {
     specs: { store: 'Store', game: 'Game version', trainer: 'Trainer version', updated: 'Updated', system: 'System', file: 'File', sha: 'SHA-256' }, copy: 'Copy SHA-256', copied: 'Copied', copyFail: 'Could not copy', failed: 'The game could not be loaded. Check your connection and reload the page.',
   },
   mn: {
-    brand: 'Ganbaa Elmer Trainer', nav: ['Тоглоом', 'Турших', 'Заавар', 'Асуулт'], other: 'English', skip: 'Тоглоомууд руу очих',
+    brand: 'Ganbaa Elmer Trainer', nav: ['Тоглоом', 'Турших', 'Заавар', 'Асуулт'], other: 'English', skip: 'Үндсэн хэсэг рүү очих',
     homeTitle: 'Ганц тоглогчтой PC тоглоомын үнэгүй trainer | Ganbaa Elmer Trainer',
     homeAbout: 'Ганц тоглогчтой PC тоглоомын үнэгүй trainer. Дуусдаггүй амь, сум гэх мэт боломжийг нэг товчоор асаана. Суулгах, бүртгүүлэх шаардлагагүй.',
     h1: 'Ганц тоглогчтой PC тоглоомын үнэгүй trainer',
@@ -49,6 +51,8 @@ export const T = {
     count: (n) => `${n} боломж`, status: { stable: 'Ажиллаж байгаа', beta: 'Туршилтын', broken: 'Засварлаж байгаа', soon: 'Удахгүй' }, making: 'Хийж байна', download: 'Trainer татах', soon: 'Файл удахгүй', details: 'Дэлгэрэнгүй',
     pickGame: 'Тоглоом сонгох', chosen: 'Сонгосон тоглоом', cheats: 'Боломжууд', try: 'Numpad-аа дараад цэсийг туршаад үзээрэй. Энд зөвхөн харагдана, жинхэнээсээ trainer дотор ажиллана.',
     updated: { today: 'Өнөөдөр шинэчилсэн', yesterday: 'Өчигдөр шинэчилсэн', days: (n) => `${n} хоногийн өмнө шинэчилсэн`, on: (d) => `Шинэчилсэн: ${d}` },
+    taken: (n) => `${n} удаа татсан`, takenAll: (n) => `Нийт ${n} удаа татсан`, popular: 'Их татсан', share: 'Линк хуулах', shareTo: 'Найздаа илгээх', shared: 'Линк хуулагдлаа',
+    after: 'Татаж эхэллээ. Задлаад exe файлыг нээнэ. Windows анхааруулбал эхлээд SHA-256-г нь тулгаад, More info, дараа нь Run anyway дарна.',
     games: 'Тоглоомууд', find: 'Тоглоомын нэрээр хайх', all: 'Бүгд', newest: 'Шинэ нь эхэндээ', az: 'Нэрээр', none: 'Ийм нэртэй trainer алга. Өөр үгээр хайгаад үзээрэй.',
     next: 'Дараагийн тоглоом', nextText: 'Удахгүй нэмэгдэнэ.', ask: 'Тоглоом санал болгох', empty: 'Эхний trainer удахгүй нэмэгдэнэ',
     what: 'Trainer гэж юу вэ?', whatText: 'Trainer бол тоглоомтой чинь зэрэг ажилладаг жижигхэн Windows программ. Амь багасахгүй, сум дуусахгүй, цаг удаан урсдаг болгож чадна. Товч дарахад асаж, дахин дарахад унтарна. Тоглоомын файлд огт хүрдэггүй.',

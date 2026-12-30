@@ -1,4 +1,5 @@
 import { look } from './art.js';
+import { counts, showCounts } from './counts.js';
 import { filmUrl, menu, newest, pageOf, pick, theme } from './render.js';
 import { L, calm, lang } from './site.js';
 const $ = (s) => document.querySelector(s);
@@ -36,7 +37,7 @@ async function select(id, focus) {
   try {
     const t = (await load()).find((g) => g.id === id); if (id !== now || !t) return;
     backdrop(look(t).wide); document.documentElement.className = theme(t);
-    $('#pick').innerHTML = pick(t, lang); $('#menu').innerHTML = menu(t, lang); $('#menu').hidden = !t.keys.length;
+    $('#pick').innerHTML = pick(t, lang); $('#menu').innerHTML = menu(t, lang); $('#menu').hidden = !t.keys.length; showCounts($('#pick'));
   } catch (e) { console.error(e); $('#pick .about').textContent = L.failed; }
 }
 const step = (d) => { if (tiles.length) { const i = tiles.findIndex((b) => b.dataset.id === now); select(tiles[(i + d + tiles.length) % tiles.length].dataset.id, rail.contains(document.activeElement)); } };
@@ -69,9 +70,11 @@ const poll = () => {
 addEventListener('gamepadconnected', (e) => { if (pad === null) { pad = e.gamepad.index; held = e.gamepad.buttons.map((x) => x.pressed); poll(); } });
 
 /* Search, store filter and order work on the cards that are already on the page. */
+let numbers = {}; const taken = (c) => numbers[c.querySelector('[data-taken]')?.dataset.taken]?.trainer || 0;
+counts().then((c) => { numbers = c; const b = $('[data-sort=top]'); if (b) b.hidden = !Object.keys(c).length; }); showCounts();
 const list = $('#list'), cards = [...list.querySelectorAll('.game')], slots = [...list.querySelectorAll('.slot')]; const f = { q: '', store: '', sort: 'new' };
 const draw = () => {
-  const order = f.sort === 'az' ? [...cards].sort((a, b) => a.dataset.title.localeCompare(b.dataset.title)) : cards; let n = 0;
+  const order = f.sort === 'az' ? [...cards].sort((a, b) => a.dataset.title.localeCompare(b.dataset.title)) : f.sort === 'top' ? [...cards].sort((a, b) => taken(b) - taken(a)) : cards; let n = 0;
   for (const c of order) { const on = c.dataset.title.includes(f.q) && (!f.store || c.dataset.store === f.store); c.hidden = !on; n += on; list.append(c); }
   for (const s of slots) { s.hidden = !!(f.q || f.store); list.append(s); } $('#none').hidden = n > 0;
 };

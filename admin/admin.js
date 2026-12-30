@@ -12,7 +12,7 @@ const el = (tag, props = {}, ...kids) => {
   n.append(...kids.filter((k) => k != null)); return n;
 };
 const KEY = 'site-token';
-let site, data, saved, current = -1;
+let site, data, saved, current = -1, taken = {};             // taken: downloads per game from the counter
 const folds = new Set();              // sections of the form that are open
 const uploads = new Map();             // trainer object -> {name, bytes}
 const packs = new Map();               // trainer object -> {name, bytes}, the Mongolian language
@@ -29,6 +29,7 @@ async function open(token, code) {
   await s.signIn(); data = await s.load(); saved = JSON.stringify(data); site = s; store.set(token);
   if (code) await keep(token, code);
   $('#login').hidden = $('#unlock').hidden = true; $('#panel').hidden = false; $('#out').hidden = false; current = data.trainers.length ? 0 : -1; draw();
+  fetch('/api/downloads').then((r) => (r.ok ? r.json() : {})).then((c) => { taken = c; draw(); }).catch(() => {});
 }
 const why = (e) => ({ 401: 'Token буруу эсвэл хугацаа нь дууссан байна.', 403: 'Энэ token сайтын repo руу бичих эрхгүй байна. Contents: Read and write эрхтэй эсэхийг шалгана уу.', 404: `Token ${REPO.repo} repo-г харахгүй байна. Token үүсгэхдээ уг repo-г сонгосон эсэхээ шалгана уу.`, 409: 'Сайт өөр газраас өөрчлөгдсөн байна. Хуудсаа дахин ачаалаад өөрчлөлтөө дахин оруулна уу.', 422: 'GitHub өөрчлөлтийг хүлээж авсангүй. Хуудсаа дахин ачаалаад дахин оролдоно уу.' }[e.status] || `GitHub-тай холбогдож чадсангүй (${e.message}).`);
 
@@ -69,7 +70,7 @@ const select = (label, value, options, set) => {
 const status = () => { $('#publish').disabled = !dirty(); $('#state').textContent = dirty() ? 'Нийтлээгүй өөрчлөлт байна' : 'Бүх өөрчлөлт нийтлэгдсэн'; };
 
 function draw() {
-  $('#items').replaceChildren(...data.trainers.map((t, i) => el('li', {}, el('button', { type: 'button', 'aria-current': i === current ? 'true' : null, onclick: () => { current = i; folds.clear(); draw(); } }, el('img', { src: covers.get(t)?.url || look(t).poster, alt: '' }), el('span', {}, t.title || 'Шинэ trainer', el('small', {}, t.hidden ? 'Нуусан' : t.status === 'soon' ? T.mn.status.soon : `Хувилбар ${t.version || '?'}`))))));
+  $('#items').replaceChildren(...data.trainers.map((t, i) => el('li', {}, el('button', { type: 'button', 'aria-current': i === current ? 'true' : null, onclick: () => { current = i; folds.clear(); draw(); } }, el('img', { src: covers.get(t)?.url || look(t).poster, alt: '' }), el('span', {}, t.title || 'Шинэ trainer', el('small', {}, t.hidden ? 'Нуусан' : t.status === 'soon' ? T.mn.status.soon : `Хувилбар ${t.version || '?'}${taken[t.id] ? `, ${taken[t.id].trainer + taken[t.id].mongol} татсан` : ''}`))))));
   $('#contact').value = data.contact || ''; const t = data.trainers[current]; $('#edit').replaceChildren(...(t ? form(t) : [el('p', {}, 'Trainer нэмж эхэлнэ үү.')])); status();
 }
 
@@ -150,7 +151,7 @@ $('#publish').addEventListener('click', async () => {
     const undo = [];
     for (const [t, u] of uploads) { undo.push([t, t.file, t.size, t.sha256]); t.file = `downloads/${t.id}/${u.name}`; t.size = u.bytes.length; t.sha256 = await sha256(u.bytes); add.push({ path: t.file, bytes: u.bytes }); }
     const undoPacks = [];
-    for (const [t, u] of packs) { undoPacks.push([t.mongol, { file: t.mongol.file, size: t.mongol.size, sha256: t.mongol.sha256 }]); Object.assign(t.mongol, { file: `downloads/${t.id}/${u.name}`, size: u.bytes.length, sha256: await sha256(u.bytes) }); add.push({ path: t.mongol.file, bytes: u.bytes }); }
+    for (const [t, u] of packs) { undoPacks.push([t.mongol, { file: t.mongol.file, size: t.mongol.size, sha256: t.mongol.sha256 }]); Object.assign(t.mongol, { file: `downloads/${t.id}/${/mongol/i.test(u.name) ? '' : 'Mongol-'}${u.name}`, size: u.bytes.length, sha256: await sha256(u.bytes) }); add.push({ path: t.mongol.file, bytes: u.bytes }); }
     const oldCover = [...covers.keys()].map((t) => [t, t.cover]);
     for (const [t, c] of covers) { t.cover = `covers/${t.id}-${(await sha256(c.wide)).slice(0, 8)}.webp`; add.push({ path: t.cover, bytes: c.wide }, { path: posterOf(t.cover), bytes: c.poster }, { path: shareOf(t.cover), bytes: c.share }); }
     const now = new Set(filesOf(data.trainers));

@@ -2,7 +2,7 @@
 // Runs in the admin page on publish and in Node (tools/build.mjs).
 import { look } from '../assets/art.js';
 import { LANGS, T, tx } from '../assets/i18n.js';
-import { base, card, fileUrl, filmUrl, fmtSize, hasMongol, html, isSoon, isVideo, legend, menu, newest, pageOf, pick, raw, theme, tile } from '../assets/render.js';
+import { base, card, fileUrl, fmtSize, hasMongol, html, isSoon, isVideo, legend, menu, newest, pageOf, pick, raw, theme, tile } from '../assets/render.js';
 export const SITE = 'https://ganbaaelmertrainer.online';
 const ld = (o) => raw(`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c')}</script>`);
 
@@ -27,10 +27,10 @@ ${art ? html`<link rel="preload" href="${art}" as="image" fetchpriority="high">
 ${ld(structured)}
 </head>
 <body>
-<a class="skip" href="${home}#games">${L.skip}</a><div class="strip" aria-hidden="true"></div>
+<a class="skip" href="#main">${L.skip}</a><div class="strip" aria-hidden="true"></div>
 <header class="top"><div class="wrap"><a class="brand" href="${home}"><img src="/assets/icon.svg" alt="" width="34" height="34"><span>Ganbaa Elmer <i>Trainer</i></span></a>
 <nav><a href="${home}#games">${L.nav[0]}</a><a href="${home}#try">${L.nav[1]}</a><a href="${home}#how">${L.nav[2]}</a><a href="${home}#faq">${L.nav[3]}</a><a class="lang" href="${base(other)}${path}" lang="${other}" hreflang="${other}">${L.other}</a></nav></div></header>
-<main>
+<main id="main" tabindex="-1">
 ${body}
 </main>
 <footer><div class="wrap"><p class="made">Developed with <span class="heart" role="img" aria-label="love">♥</span> by Ganbaa</p><p>${L.legal}</p><p>${contact ? html`<a href="${contact}">${L.contact}</a>` : ''}<a href="/admin/">${L.admin}</a></p></div></footer>
@@ -42,7 +42,7 @@ const stageArt = (t) => html`<div class="art" id="art">${t ? html`<img class="on
 
 /** A numpad with the keys that do something in the little game lit up. */
 function tryIt(L) {
-  const P = L.play; const lit = (k, cls = '') => html`<button type="button" class="key ${cls}" data-key="${k}"${raw(/\d/.test(k) ? ' aria-pressed="false"' : '')} aria-label="${k === '-' ? '−' : k} ${P.keys[k][1]}"><b>${legend(k)}</b><span>${P.keys[k][0]}</span></button>`; const dead = (k, cls = '') => html`<span class="key dead ${cls}" aria-hidden="true"><b>${k}</b></span>`;
+  const P = L.play; const lit = (k, cls = '') => html`<button type="button" class="key ${cls}" data-key="${k}"${raw(/\d/.test(k) ? ' aria-pressed="false"' : '')} aria-label="${legend(k)} ${P.keys[k][0]}: ${P.keys[k][1]}"><b>${legend(k)}</b> <span>${P.keys[k][0]}</span></button>`; const dead = (k, cls = '') => html`<span class="key dead ${cls}" aria-hidden="true"><b>${k}</b></span>`;
   return html`<section class="try" id="try"><div class="wrap">
 <div class="intro"><h2>${L.what}</h2><p class="about">${L.whatText}</p><p class="about">${P.text}</p></div>
 <div class="play"><div class="screen"><canvas id="game" tabindex="-1" role="img" aria-label="${P.game}"></canvas><div class="veil" id="veil"><p></p><button type="button" class="button" id="go">${P.start}</button></div></div>
@@ -61,8 +61,8 @@ function homePage(games, lang, { contact, stamp }) {
 ${t ? html`<div class="menu" id="menu"${t.keys.length ? '' : raw(' hidden')}>${menu(t, lang)}</div>` : ''}
 ${games.length > 1 ? html`<div class="rail" id="rail" role="group" aria-label="${L.pickGame}">${games.slice(0, 12).map((g, i) => tile(g, !i))}</div>` : ''}</div>
 </section>
-<section class="block wrap" id="games"><h2>${L.games}</h2>
-${games.length > 3 ? html`<div class="tools"><input class="find" id="find" type="search" placeholder="${L.find}" aria-label="${L.find}" autocomplete="off">${stores.length > 1 ? html`<div class="chips">${chip('store', '', L.all, true)}${stores.map((s) => chip('store', s, s))}</div>` : ''}<div class="chips">${chip('sort', 'new', L.newest, true)}${chip('sort', 'az', L.az)}</div></div>
+<section class="block wrap" id="games"><h2>${L.games}</h2><p class="fine total" data-taken="*" hidden></p>
+${games.length > 3 ? html`<div class="tools"><input class="find" id="find" type="search" placeholder="${L.find}" aria-label="${L.find}" autocomplete="off">${stores.length > 1 ? html`<div class="chips">${chip('store', '', L.all, true)}${stores.map((s) => chip('store', s, s))}</div>` : ''}<div class="chips">${chip('sort', 'new', L.newest, true)}<button type="button" data-sort="top" aria-pressed="false" hidden>${L.popular}</button>${chip('sort', 'az', L.az)}</div></div>
 ` : ''}<ul class="games" id="list">${games.map((g) => card(g, lang))}<li class="slot"><h3>${L.next}</h3><p class="fine">${L.nextText}</p>${contact ? html`<a href="${contact}">${L.ask}</a>` : ''}</li>${Array.from({ length: spare - 1 }, () => html`<li class="slot" aria-hidden="true"></li>`)}</ul>
 <p class="none" id="none" hidden>${L.none}</p></section>
 <dialog id="film" aria-label="${L.film}"><button type="button" class="link">${L.close}</button></dialog>
@@ -79,8 +79,8 @@ ${tryIt(L)}
 function mongol(t, lang) {
   const L = T[lang], M = L.mongol, m = t.mongol; const steps = M.steps.map(([h, p]) => [h, p || tx(m.how, lang)]);
   return html`<section class="block wrap tongue" id="mongol"><div class="split"><h2>${M.title}</h2><div><p class="about">${tx(m.about, lang)}</p>
-<p class="facts"><span class="state ${raw(L.status[m.status] ? m.status : 'stable')}">${L.status[m.status] || L.status.stable}</span>${m.done ? html`<span>${M.done(m.done)}</span>` : ''}<span>${fmtSize(m.size)}</span></p>
-<div class="go"><a class="button" href="${fileUrl(m)}" download>${M.download}</a></div></div></div>
+<p class="facts"><span class="state ${raw(L.status[m.status] ? m.status : 'stable')}">${L.status[m.status] || L.status.stable}</span>${m.done ? html`<span>${M.done(m.done)}</span>` : ''}<span>${fmtSize(m.size)}</span><span data-taken="${t.id}" data-kind="mongol" hidden></span></p>
+<div class="go"><a class="button" href="${fileUrl(m)}" download>${M.download}</a></div><p class="after" role="status" hidden>${L.after}</p></div></div>
 <ol class="steps three">${steps.map(([h, p]) => html`<li><h3>${h}</h3><p>${p}</p></li>`)}</ol>
 <p class="fine">${M.undo}</p><p class="fine sum">${L.specs.sha}: ${m.sha256}</p></section>
 `;
@@ -91,7 +91,7 @@ function gamePage(t, games, lang, { contact, stamp }) {
   const specs = [[S.store, t.platform], [S.game, t.gameVersion], [S.trainer, t.version], [S.updated, t.updated], [S.system, 'Windows 64-bit'], [S.file, t.file && `${t.file.split('/').pop()}, ${fmtSize(t.size)}`]].filter(([, v]) => v);
   const body = html`<section class="stage short">${stageArt(t)}<div class="wrap"><div class="pick">${pick(t, lang, true)}</div></div></section>
 ${hasMongol(t) ? mongol(t, lang) : ''}<div class="block wrap detail"><div>
-${isVideo(t.video) ? html`<section><h2>${L.film}</h2><iframe class="film" src="${filmUrl(t.video)}" title="${t.title}, ${L.film}" loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></section>
+${isVideo(t.video) ? html`<section><h2>${L.film}</h2><a class="film cue" href="https://www.youtube.com/watch?v=${t.video}" data-film="${t.video}"><img src="${look(t).wide}" alt="" loading="lazy"><span class="button">${L.watch}</span></a></section>
 ` : ''}${/^\d+$/.test(t.steam || '') ? html`<section><h2>${L.official}</h2><iframe class="steam" src="https://store.steampowered.com/widget/${t.steam}/" title="${t.title}, Steam" loading="lazy"></iframe></section>
 ` : ''}${t.keys.length ? html`<section><h2>${L.cheats}</h2><ul class="cheats">${t.keys.map((k) => html`<li data-key="${k.key}"><span class="cap"><span class="sr">${L.key} </span>${legend(k.key)}</span><div><h3>${k.name}</h3>${tx(k.desc, lang) ? html`<p>${tx(k.desc, lang)}</p>` : ''}</div></li>`)}</ul></section>` : ''}</div><div>
 ${notes.length ? html`<section><h2>${L.notes}</h2><ul class="notes">${notes.map((n) => html`<li>${n}</li>`)}</ul></section>
