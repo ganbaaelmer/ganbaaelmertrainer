@@ -164,7 +164,10 @@
             "mn": "Анхны хувилбар."
           }
         }
-      ]
+      ],
+      "accent": "#fcab83",
+      "ground": "#1c1b17",
+      "cover": "covers/007-first-light-7f663e6a.webp"
     },
     {
       "id": "company-of-heroes-3-final-stand",
