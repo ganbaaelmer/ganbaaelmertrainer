@@ -9,6 +9,7 @@ export const ART = {
   dunes: { name: 'Цөл', accent: '#ffbb57' },
   frost: { name: 'Цаст уул', accent: '#66f2c2' },
   ember: { name: 'Галт уул', accent: '#ff9a50' },
+  field: { name: 'Салхит тал', accent: '#ff7a6b' },
   forest: { name: 'Ой', accent: '#e3ec9b' },
 };
 const isColor = (c) => /^#[0-9a-f]{6}$/i.test(c || '');

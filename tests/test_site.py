@@ -122,6 +122,16 @@ def test_no_sideways_scroll(page: Page, many: str, width: int) -> None:
         page.goto(many + path); assert page.evaluate("document.documentElement.scrollWidth") <= width, path
 
 
+def test_coming_soon(page: Page, site: str) -> None:
+    """A game without a trainer yet: last in the list, marked, nothing to download, and its text stays in the left column."""
+    soon = [t for t in TRAINERS if t["status"] == "soon"]
+    if not soon: pytest.skip("no upcoming game")
+    t = soon[0]; page.goto(f"{site}/"); last = page.locator("#list .game").last; expect(last).to_contain_text(t["title"]); expect(last).to_contain_text("Coming soon"); expect(last).not_to_contain_text("cheats")
+    page.locator(f"#rail [data-id='{t['id']}']").click(); expect(page.locator("#pick h2")).to_have_text(t["title"]); expect(page.locator("#pick [download]")).to_have_count(0); expect(page.locator("#menu")).to_be_hidden()
+    box = page.locator("#pick").bounding_box(); head = page.locator(".stage h1").bounding_box(); assert box and head and abs(box["x"] - head["x"]) < 2 and head["y"] < box["y"]
+    page.goto(f"{site}/trainers/{t['id']}/"); expect(page.locator(".state")).to_have_text("Coming soon"); expect(page.locator("[download]")).to_have_count(0); expect(page.locator(".specs")).to_have_count(0); assert "undefined" not in page.content()
+
+
 def test_play(page: Page, site: str) -> None:
     """The little game: keys switch cheats, health runs out without them, and it stops when it is off the screen."""
     refused: list[str] = []; page.on("console", lambda m: refused.append(m.text) if m.type == "error" and "Content Security" in m.text else None)

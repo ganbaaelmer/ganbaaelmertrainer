@@ -68,7 +68,7 @@ const select = (label, value, options, set) => {
 const status = () => { $('#publish').disabled = !dirty(); $('#state').textContent = dirty() ? 'Нийтлээгүй өөрчлөлт байна' : 'Бүх өөрчлөлт нийтлэгдсэн'; };
 
 function draw() {
-  $('#items').replaceChildren(...data.trainers.map((t, i) => el('li', {}, el('button', { type: 'button', 'aria-current': i === current ? 'true' : null, onclick: () => { current = i; folds.clear(); draw(); } }, el('img', { src: covers.get(t)?.url || look(t).poster, alt: '' }), el('span', {}, t.title || 'Шинэ trainer', el('small', {}, t.hidden ? 'Нуусан' : `Хувилбар ${t.version || '?'}`))))));
+  $('#items').replaceChildren(...data.trainers.map((t, i) => el('li', {}, el('button', { type: 'button', 'aria-current': i === current ? 'true' : null, onclick: () => { current = i; folds.clear(); draw(); } }, el('img', { src: covers.get(t)?.url || look(t).poster, alt: '' }), el('span', {}, t.title || 'Шинэ trainer', el('small', {}, t.hidden ? 'Нуусан' : t.status === 'soon' ? T.mn.status.soon : `Хувилбар ${t.version || '?'}`))))));
   $('#contact').value = data.contact || ''; const t = data.trainers[current]; $('#edit').replaceChildren(...(t ? form(t) : [el('p', {}, 'Trainer нэмж эхэлнэ үү.')])); status();
 }
 
@@ -91,7 +91,7 @@ function form(t) {
   const takeFile = async (f) => {
     if (!/\.(zip|exe)$/i.test(f.name)) return say('Zip эсвэл exe файл сонгоно уу.', 'bad');
     if (f.size > MAX_FILE) return say(`Файл хэт том байна. Дээд хэмжээ ${fmtSize(MAX_FILE)}.`, 'bad');
-    const bytes = new Uint8Array(await f.arrayBuffer()); uploads.set(t, { name: safeName(f.name), bytes }); t.updated = today(); say(''); draw();
+    const bytes = new Uint8Array(await f.arrayBuffer()); uploads.set(t, { name: safeName(f.name), bytes }); t.updated = today(); if (t.status === 'soon') t.status = 'beta'; say(''); draw();
   };
   const takePicture = async (f) => { try { const c = await makeCover(f); covers.set(t, c); t.accent = c.accent; say(''); draw(); } catch (e) { say(e.message, 'bad'); } };
   const preview = el('div', { class: 'poster' }, el('img', { src: cover ? cover.url : l.poster, alt: '' }), el('h3', { class: titleClass(t.title || 'Game') }, t.title || 'Тоглоомын нэр')); preview.style.setProperty('--ground', l.ground);

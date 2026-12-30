@@ -28,8 +28,9 @@ export function validate(trainers) {
     if (ids.has(t.id)) bad.push(`${n}: ийм хаягтай trainer аль хэдийн бий.`); ids.add(t.id);
     if (t.steam && !/^\d+$/.test(t.steam)) bad.push(`${n}: Steam App ID зөвхөн тоо байна. Дэлгүүрийн хуудасны хаяг дахь /app/ дараах тоо.`);
     if (t.video && !/^[\w-]{11}$/.test(t.video)) bad.push(`${n}: YouTube-ийн линк буруу байна.`);
-    if (!t.version) bad.push(`${n}: trainer-ийн хувилбарыг бичнэ үү.`);
+    if (!t.version && t.status !== 'soon') bad.push(`${n}: trainer-ийн хувилбарыг бичнэ үү.`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(t.updated || '')) bad.push(`${n}: огноог сонгоно уу.`);
+    if (t.status !== 'soon' && t.file && !(t.keys || []).length) bad.push(`${n}: cheat нэмнэ үү.`);
     if (t.accent && contrast(t.accent, GROUND) < 4.5) bad.push(`${n}: өнгө нь дэвсгэр дээрээ уншигдахгүй байна. Илүү цайвар өнгө сонгоно уу.`);
     const ks = (t.keys || []).map((k) => k.key); if (new Set(ks).size !== ks.length) bad.push(`${n}: нэг товч хоёр удаа орсон байна.`);
     if ((t.keys || []).some((k) => !k.name)) bad.push(`${n}: товч бүр нэртэй байх ёстой.`);

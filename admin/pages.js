@@ -2,7 +2,7 @@
 // Runs in the admin page on publish and in Node (tools/build.mjs).
 import { look } from '../assets/art.js';
 import { LANGS, T, tx } from '../assets/i18n.js';
-import { base, card, filmUrl, fmtSize, html, isVideo, legend, menu, newest, pageOf, pick, raw, theme, tile } from '../assets/render.js';
+import { base, card, filmUrl, fmtSize, html, isSoon, isVideo, legend, menu, newest, pageOf, pick, raw, theme, tile } from '../assets/render.js';
 export const SITE = 'https://ganbaaelmertrainer.online';
 const ld = (o) => raw(`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c')}</script>`);
 
@@ -76,21 +76,21 @@ ${tryIt(L)}
 }
 
 function gamePage(t, games, lang, { contact, stamp }) {
-  const L = T[lang]; const S = L.specs; const notes = (t.notes || []).map((n) => tx(n, lang)).filter(Boolean); const log = t.changelog || []; const more = games.filter((g) => g !== t).slice(0, 4);
+  const L = T[lang]; const S = L.specs; const soon = isSoon(t); const notes = (t.notes || []).map((n) => tx(n, lang)).filter(Boolean); const log = t.changelog || []; const more = games.filter((g) => g !== t).slice(0, 4);
   const specs = [[S.store, t.platform], [S.game, t.gameVersion], [S.trainer, t.version], [S.updated, t.updated], [S.system, 'Windows 64-bit'], [S.file, t.file && `${t.file.split('/').pop()}, ${fmtSize(t.size)}`]].filter(([, v]) => v);
   const body = html`<section class="stage short">${stageArt(t)}<div class="wrap"><div class="pick">${pick(t, lang, true)}</div></div></section>
 <div class="block wrap detail"><div>
 ${isVideo(t.video) ? html`<section><h2>${L.film}</h2><iframe class="film" src="${filmUrl(t.video)}" title="${t.title}, ${L.film}" loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></section>
 ` : ''}${/^\d+$/.test(t.steam || '') ? html`<section><h2>${L.official}</h2><iframe class="steam" src="https://store.steampowered.com/widget/${t.steam}/" title="${t.title}, Steam" loading="lazy"></iframe></section>
-` : ''}<section><h2>${L.cheats}</h2><ul class="cheats">${t.keys.map((k) => html`<li data-key="${k.key}"><span class="cap"><span class="sr">${L.key} </span>${legend(k.key)}</span><div><h3>${k.name}</h3>${tx(k.desc, lang) ? html`<p>${tx(k.desc, lang)}</p>` : ''}</div></li>`)}</ul></section></div><div>
+` : ''}${t.keys.length ? html`<section><h2>${L.cheats}</h2><ul class="cheats">${t.keys.map((k) => html`<li data-key="${k.key}"><span class="cap"><span class="sr">${L.key} </span>${legend(k.key)}</span><div><h3>${k.name}</h3>${tx(k.desc, lang) ? html`<p>${tx(k.desc, lang)}</p>` : ''}</div></li>`)}</ul></section>` : ''}</div><div>
 ${notes.length ? html`<section><h2>${L.notes}</h2><ul class="notes">${notes.map((n) => html`<li>${n}</li>`)}</ul></section>
-` : ''}<section><h2>${L.file}</h2><dl class="specs">${specs.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}${t.sha256 ? html`<div><dt>${S.sha}</dt><dd><span id="sha">${t.sha256}</span><br><button type="button" class="link" id="copy" data-done="${L.copied}" data-fail="${L.copyFail}">${L.copy}</button></dd></div>` : ''}</dl></section>
+` : ''}${soon ? '' : html`<section><h2>${L.file}</h2><dl class="specs">${specs.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}${t.sha256 ? html`<div><dt>${S.sha}</dt><dd><span id="sha">${t.sha256}</span><br><button type="button" class="link" id="copy" data-done="${L.copied}" data-fail="${L.copyFail}">${L.copy}</button></dd></div>` : ''}</dl></section>`}
 ${log.length ? html`<section><h2>${L.news}</h2><ul class="log">${log.map((c) => html`<li><h3>${c.version} (${c.date})</h3><p>${tx(c.text, lang)}</p></li>`)}</ul></section>` : ''}</div></div>
-<section class="block wrap"><h2>${L.how}</h2>
+${soon ? '' : html`<section class="block wrap"><h2>${L.how}</h2>
 <ol class="steps">${L.steps.map(([h, p]) => html`<li><h3>${h}</h3><p>${p}</p></li>`)}</ol></section>
-${more.length ? html`<section class="block wrap"><h2>${L.more}</h2><ul class="games">${more.map((g) => card(g, lang))}</ul></section>` : ''}`;
-  return shell({ lang, path: `trainers/${t.id}/`, title: L.title(t), about: L.about(t), cls: theme(t), art: look(t).wide, image: look(t).share, script: 'page.js', contact, stamp, body,
-    structured: { '@type': 'SoftwareApplication', name: `${t.title} trainer`, description: tx(t.summary, lang), applicationCategory: 'UtilitiesApplication', operatingSystem: 'Windows 10, Windows 11', softwareVersion: t.version, dateModified: t.updated, url: SITE + pageOf(t, lang), inLanguage: lang, isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' }, ...(t.file ? { downloadUrl: `${SITE}/${t.file}`, fileSize: fmtSize(t.size) } : {}) } });
+`}${more.length ? html`<section class="block wrap"><h2>${L.more}</h2><ul class="games">${more.map((g) => card(g, lang))}</ul></section>` : ''}`;
+  return shell({ lang, path: `trainers/${t.id}/`, title: soon ? L.soonTitle(t) : L.title(t), about: soon ? L.soonAbout(t) : L.about(t), cls: theme(t), art: look(t).wide, image: look(t).share, script: 'page.js', contact, stamp, body,
+    structured: soon ? { '@type': 'WebPage', name: L.soonTitle(t), description: L.soonAbout(t), url: SITE + pageOf(t, lang), inLanguage: lang, dateModified: t.updated } : { '@type': 'SoftwareApplication', name: `${t.title} trainer`, description: tx(t.summary, lang), applicationCategory: 'UtilitiesApplication', operatingSystem: 'Windows 10, Windows 11', softwareVersion: t.version, dateModified: t.updated, url: SITE + pageOf(t, lang), inLanguage: lang, isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' }, ...(t.file ? { downloadUrl: `${SITE}/${t.file}`, fileSize: fmtSize(t.size) } : {}) } });
 }
 
 /** Changes with the content, so a cached copy is never used for new colours. */

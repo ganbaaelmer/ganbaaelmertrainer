@@ -38,7 +38,7 @@ nav{display:flex;gap:clamp(1rem,2.4vw,2.25rem)}nav a{white-space:nowrap;text-dec
 .button:hover{background:color-mix(in srgb,var(--accent) 72%,#fff);border-color:color-mix(in srgb,var(--accent) 72%,#fff)}.button:active{transform:translateY(4px);box-shadow:0 1px color-mix(in srgb,var(--accent) 58%,var(--ground))}
 .button.quiet{background:color-mix(in srgb,var(--ground) 55%,transparent);color:#fff;border-color:rgb(255 255 255/.7);box-shadow:none}.button.quiet:hover{border-color:#fff;background:#fff;color:var(--ground)}
 .button[aria-disabled=true],.button:disabled{background:none;color:var(--soft);border-color:var(--line);box-shadow:none;transform:none;cursor:default}
-.state{font-weight:700;padding:0 .6rem;background:#2fe3a4;color:var(--ink-on)}.state.beta{background:#ffd93b}.state.broken{background:#ff7d88}
+.state{font-weight:700;padding:0 .6rem;background:#2fe3a4;color:var(--ink-on)}.state.beta{background:#ffd93b}.state.broken{background:#ff7d88}.state.soon{background:#35d0ff}.poster .state{position:absolute;top:1rem;left:1.1rem}
 
 /* Stage: the selected game fills the screen */
 .stage{position:relative;min-height:max(92svh,40rem);display:grid;isolation:isolate;overflow:clip}
@@ -48,7 +48,7 @@ nav{display:flex;gap:clamp(1rem,2.4vw,2.25rem)}nav a{white-space:nowrap;text-dec
 .art::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,var(--ground),color-mix(in srgb,var(--ground) 45%,transparent) 26%,transparent 58%),linear-gradient(to right,color-mix(in srgb,var(--ground) 84%,transparent),color-mix(in srgb,var(--ground) 58%,transparent) 32%,transparent 64%),linear-gradient(to bottom,color-mix(in srgb,var(--ground) 60%,transparent),transparent 9rem)}
 .stage>.wrap{display:grid;grid-template:auto 1fr auto/minmax(0,1fr) minmax(0,25rem);gap:2rem clamp(2rem,5vw,5rem);align-items:end;padding-block:5.5rem 3rem}
 .stage>.wrap>h1{font-size:clamp(1.25rem,1.1rem + .6vw,1.6rem);font-weight:600;letter-spacing:0}
-.menu{grid-area:1/2/3/3}
+.stage>.wrap>h1{grid-area:1/1}#pick{grid-area:2/1}.menu{grid-area:1/2/3/3}
 .pick{display:grid;gap:1.25rem;justify-items:start}
 .pick h1,.pick h2{font-size:clamp(3rem,8.4vw,7.75rem);line-height:.92;letter-spacing:-.02em;overflow-wrap:break-word;max-width:100%}
 .game-title{font-family:var(--display)}.game-title.cy{font-family:inherit}
@@ -73,7 +73,7 @@ nav{display:flex;gap:clamp(1rem,2.4vw,2.25rem)}nav a{white-space:nowrap;text-dec
 .cap{display:grid;place-items:center;height:1.85rem;min-width:1.85rem;padding-inline:.4rem;font:700 1rem/1 var(--display);border:2px solid currentcolor;border-radius:.35rem}
 .say{padding:.8rem 1.25rem 0;min-height:4.1rem;font-size:.9375rem;color:var(--soft)}
 
-.rail{grid-column:1/-1;display:flex;gap:.75rem;overflow-x:auto;scrollbar-width:none;padding:.4rem;margin:-.4rem}
+.rail{grid-row:3;grid-column:1/-1;display:flex;gap:.75rem;overflow-x:auto;scrollbar-width:none;padding:.4rem;margin:-.4rem}
 .rail button{position:relative;flex:0 0 11.5rem;height:6rem;padding:.6rem .75rem;display:flex;align-items:end;text-align:left;font:600 .9375rem/1.15 var(--display);border:0;background:var(--ground);border-radius:0 var(--cut) 0 var(--cut);corner-shape:bevel;overflow:hidden;cursor:pointer;isolation:isolate}
 .rail button::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--ground),transparent 80%)}
 .rail img{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;filter:brightness(.7)}
@@ -148,7 +148,7 @@ footer{margin-top:clamp(4rem,8vw,7rem);border-top:1px solid var(--line);padding-
 .link{background:none;border:0;padding:.35rem 0;font-weight:500;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;color:var(--accent)}
 
 @media (max-width:62rem){
-  .stage>.wrap{grid-template:none/minmax(0,1fr);gap:2rem;padding-top:5.75rem}.stage>.wrap>h1{min-height:max(30svh,11rem);max-width:17ch;text-wrap:balance}.menu{grid-area:auto}.stage .rail{grid-row:2}.split{grid-template-columns:minmax(0,1fr)}
+  .stage>.wrap{grid-template:none/minmax(0,1fr);gap:2rem;padding-top:5.75rem}.stage>.wrap>h1{min-height:max(30svh,11rem);max-width:17ch;text-wrap:balance}.stage>.wrap>h1,#pick,.menu{grid-area:auto}.stage .rail{grid-row:2}.split{grid-template-columns:minmax(0,1fr)}
   .art{bottom:auto;height:min(78svh,44rem)}.art::after{background:linear-gradient(to top,var(--ground),color-mix(in srgb,var(--ground) 72%,transparent) 38%,transparent 72%),linear-gradient(to bottom,color-mix(in srgb,var(--ground) 60%,transparent),transparent 8rem)}
   .stage.short>.wrap{padding-top:max(38svh,16rem)}
   .try .wrap{grid-template:none/minmax(0,1fr);gap:1.25rem}.play{grid-area:auto;position:static;height:auto;max-height:none}.screen{flex:none;aspect-ratio:4/3}.desk{max-width:none}

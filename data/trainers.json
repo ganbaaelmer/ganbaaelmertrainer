@@ -334,6 +334,33 @@
       ],
       "accent": "#ff8a3d",
       "cover": "covers/company-of-heroes-3-final-stand-906cc4cb.webp"
+    },
+    {
+      "id": "ghost-of-tsushima-directors-cut",
+      "title": "Ghost of Tsushima Director's Cut",
+      "platform": "Steam",
+      "gameVersion": "",
+      "steam": "2215430",
+      "video": "BWktKH0eW5I",
+      "version": "",
+      "status": "soon",
+      "updated": "2026-12-30",
+      "summary": {
+        "en": "A trainer for the single-player story is in the works. It will be here as soon as it is ready.",
+        "mn": "Үндсэн түүхэнд зориулсан trainer хийгдэж байна. Бэлэн болмогц эндээс татна."
+      },
+      "art": "field",
+      "file": "",
+      "size": 0,
+      "sha256": "",
+      "keys": [],
+      "notes": [
+        {
+          "en": "It is for the single-player story only. It will not work in Legends, the online mode.",
+          "mn": "Зөвхөн ганц тоглогчтой түүхэнд зориулагдана. Legends онлайн горимд ажиллахгүй."
+        }
+      ],
+      "changelog": []
     }
   ]
 }

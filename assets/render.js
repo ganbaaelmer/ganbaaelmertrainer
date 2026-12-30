@@ -16,7 +16,9 @@ export const fmtSize = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` :
 export const legend = (k) => (k === '-' ? '−' : k);
 export const isVideo = (v) => /^[\w-]{11}$/.test(v || '');
 export const filmUrl = (v, play) => `https://www.youtube-nocookie.com/embed/${v}?rel=0${play ? '&autoplay=1' : ''}`;
-export const newest = (list) => list.filter((t) => !t.hidden).sort((a, b) => b.updated.localeCompare(a.updated) || a.title.localeCompare(b.title));
+export const isSoon = (t) => t.status === 'soon';
+/** Newest first; games that have no trainer yet come after the ones that do. */
+export const newest = (list) => list.filter((t) => !t.hidden).sort((a, b) => isSoon(a) - isSoon(b) || b.updated.localeCompare(a.updated) || a.title.localeCompare(b.title));
 /** Game titles are set in the display face and sized by length. */
 export const titleClass = (s) => { const word = Math.max(...s.split(/\s+/).map((x) => x.length)); return `game-title${s.length > 30 || word > 13 ? ' long' : s.length > 17 || word > 9 ? ' mid' : ''}${/[\u0400-\u04ff]/.test(s) ? ' cy' : ''}`; };
 
@@ -25,14 +27,14 @@ export function pick(t, lang, page = false) {
   const L = T[lang]; const name = page ? `${t.title} trainer` : t.title;
   const head = page ? html`<h1 class="${titleClass(name)}">${name}</h1>` : html`<h2 class="${titleClass(name)}">${name}</h2>`;
   return html`${head}
-<p class="facts"><span class="state ${raw(L.status[t.status] ? t.status : 'stable')}">${L.status[t.status] || L.status.stable}</span><span>${`${t.platform} ${t.gameVersion}`.trim()}</span><span>${L.count(t.keys.length)}</span>${t.file ? html`<span>${fmtSize(t.size)}</span>` : ''}</p>
+<p class="facts"><span class="state ${raw(L.status[t.status] ? t.status : 'stable')}">${L.status[t.status] || L.status.stable}</span><span>${`${t.platform} ${t.gameVersion}`.trim()}</span>${t.keys.length ? html`<span>${L.count(t.keys.length)}</span>` : ''}${t.file ? html`<span>${fmtSize(t.size)}</span>` : ''}</p>
 <p class="about">${tx(t.summary, lang)}</p>
-<div class="go">${download(t, L)}${page ? '' : html`<a class="button quiet" href="${pageOf(t, lang)}">${L.details}</a>`}${!page && isVideo(t.video) ? html`<a class="button quiet" href="https://www.youtube.com/watch?v=${t.video}" data-film="${t.video}">${L.watch}</a>` : ''}</div>`;
+<div class="go">${isSoon(t) ? '' : download(t, L)}${page ? '' : html`<a class="button quiet" href="${pageOf(t, lang)}">${L.details}</a>`}${!page && isVideo(t.video) ? html`<a class="button quiet" href="https://www.youtube.com/watch?v=${t.video}" data-film="${t.video}">${L.watch}</a>` : ''}</div>`;
 }
 export const menu = (t, lang) => html`<h2>${T[lang].cheats}</h2>
 <ul>${t.keys.map((k) => html`<li><button type="button" aria-pressed="false" data-key="${k.key}" data-desc="${tx(k.desc, lang) || k.name}"><span class="cap">${legend(k.key)}</span><span>${k.name}</span><b aria-hidden="true">OFF</b></button></li>`)}</ul>
 <p class="say" aria-live="polite">${T[lang].try}</p>`;
 export const tile = (t, on) => html`<button type="button" class="${theme(t)}" data-id="${t.id}"${on ? raw(' aria-current="true"') : ''}><img src="${look(t).poster}" alt=""><span class="${titleClass(t.title)}">${t.title}</span></button>`;
 export const time = (d, lang) => html`<time datetime="${d}">${T[lang].updated.on(d)}</time>`;
-export const card = (t, lang) => html`<li class="game ${theme(t)}" data-title="${t.title.toLowerCase()}" data-store="${t.platform}"><a href="${pageOf(t, lang)}"><div class="poster"><img src="${look(t).poster}" alt="" loading="lazy" width="600" height="800"><h3 class="${titleClass(t.title)}">${t.title}</h3><span class="lights" aria-hidden="true">${t.keys.slice(0, 16).map((k) => html`<i data-key="${k.key}"></i>`)}</span></div>
-<p class="under"><span>${T[lang].count(t.keys.length)}</span><span>${t.platform}</span><span class="fine">${t.status === 'broken' ? T[lang].status.broken : time(t.updated, lang)}</span></p></a></li>`;
+export const card = (t, lang) => html`<li class="game ${theme(t)}" data-title="${t.title.toLowerCase()}" data-store="${t.platform}"><a href="${pageOf(t, lang)}"><div class="poster"><img src="${look(t).poster}" alt="" loading="lazy" width="600" height="800">${isSoon(t) ? html`<span class="state soon">${T[lang].status.soon}</span>` : ''}<h3 class="${titleClass(t.title)}">${t.title}</h3><span class="lights" aria-hidden="true">${t.keys.slice(0, 16).map((k) => html`<i data-key="${k.key}"></i>`)}</span></div>
+<p class="under"><span>${isSoon(t) ? T[lang].making : T[lang].count(t.keys.length)}</span><span>${t.platform}</span>${isSoon(t) ? '' : html`<span class="fine">${t.status === 'broken' ? T[lang].status.broken : time(t.updated, lang)}</span>`}</p></a></li>`;
