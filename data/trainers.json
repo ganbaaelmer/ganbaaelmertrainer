@@ -385,15 +385,15 @@
       "size": 250396,
       "sha256": "de092c5a87f2fc537e6d13379082af74e469162ced37f7c700d2ebb6cdc224cc",
       "mongol": {
-        "version": "1.0",
+        "version": "1.1",
         "status": "beta",
-        "file": "downloads/ghost-of-tsushima-directors-cut/GhostOfTsushima-Mongol-1.0.zip",
-        "size": 252063,
-        "sha256": "09da72d403205976d1a046d715cacbdfacf74b08ed7fd6cf1bca0b1249ba706b",
-        "done": 9,
+        "file": "downloads/ghost-of-tsushima-directors-cut/GhostOfTsushima-Mongol-1.1.zip",
+        "size": 1214871,
+        "sha256": "42701c81b094c453ad7b74c562204ab6ff5b26d85c98aa6eb5712e70feda1ead",
+        "done": 99,
         "about": {
-          "en": "Menus, settings, buttons, objectives and tutorials so far. Subtitles are still in English.",
-          "mn": "Одоогоор цэс, тохиргоо, товч, зорилго, сургалтын зөвлөгөө монгол. Ярианы хадмал англиараа."
+          "en": "The whole game: subtitles, quests, letters, menus and tutorials. Voices stay as they are.",
+          "mn": "Тоглоом бүхэлдээ: ярианы хадмал, даалгавар, захидал, цэс, зөвлөгөө. Дуу хоолой хэвээрээ."
         },
         "how": {
           "en": "In the game open Options, Text Language and choose Russian. Mongolian takes its place.",
