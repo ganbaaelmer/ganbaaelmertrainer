@@ -20,7 +20,7 @@ export const newest = (list) => list.filter((t) => !t.hidden).sort((a, b) => b.u
 /** Game titles are set in the display face and sized by length. */
 export const titleClass = (s) => { const word = Math.max(...s.split(/\s+/).map((x) => x.length)); return `game-title${s.length > 30 || word > 13 ? ' long' : s.length > 17 || word > 9 ? ' mid' : ''}${/[\u0400-\u04ff]/.test(s) ? ' cy' : ''}`; };
 
-const download = (t, L) => (t.file ? html`<a class="button" href="/${t.file}" download>${L.download}</a>` : html`<span class="button" aria-disabled="true">${L.soon}</span>`);
+const download = (t, L) => (t.file ? html`<a class="button" href="/${t.file}?v=${(t.sha256 || t.version).slice(0, 8)}" download>${L.download}</a>` : html`<span class="button" aria-disabled="true">${L.soon}</span>`);
 export function pick(t, lang, page = false) {
   const L = T[lang]; const name = page ? `${t.title} trainer` : t.title;
   const head = page ? html`<h1 class="${titleClass(name)}">${name}</h1>` : html`<h2 class="${titleClass(name)}">${name}</h2>`;
