@@ -18,7 +18,7 @@ function shell({ lang, path, title, about, cls, art, image, script, structured, 
 <link rel="canonical" href="${url(lang)}">
 ${LANGS.map((l) => html`<link rel="alternate" hreflang="${l}" href="${url(l)}">
 `)}<link rel="alternate" hreflang="x-default" href="${url('en')}">
-<meta property="og:site_name" content="${L.brand}"><meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${about}"><meta property="og:url" content="${url(lang)}"><meta property="og:image" content="${SITE}${image}"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="${L.brand}"><meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${about}"><meta property="og:url" content="${url(lang)}"><meta property="og:image" content="${SITE}${image}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${title}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/icon-180.png">
 <link rel="preload" href="/assets/fonts/tektur-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 ${art ? html`<link rel="preload" href="${art}" as="image" fetchpriority="high">
@@ -60,7 +60,7 @@ ${games.length > 3 ? html`<div class="tools"><input class="find" id="find" type=
 <ol class="steps">${L.steps.map(([h, p]) => html`<li><h3>${h}</h3><p>${p}</p></li>`)}</ol></section>
 <section class="block wrap" id="faq"><h2>${L.faq}</h2>
 <div class="faq">${L.qa.map(([q, a]) => html`<details><summary>${q}</summary><p>${a}</p></details>`)}</div></section>`;
-  return shell({ lang, path: '', title: L.homeTitle, about: L.homeAbout, cls: t ? theme(t) : '', art: t && look(t).wide, image: '/assets/og.jpg', script: 'home.js', contact, stamp, body,
+  return shell({ lang, path: '', title: L.homeTitle, about: L.homeAbout, cls: t ? theme(t) : '', art: t && look(t).wide, image: '/assets/share.jpg', script: 'home.js', contact, stamp, body,
     structured: { '@type': 'WebSite', name: L.brand, url: SITE + base(lang), inLanguage: lang } });
 }
 
@@ -78,7 +78,7 @@ ${log.length ? html`<section><h2>${L.news}</h2><ul class="log">${log.map((c) => 
 <section class="block wrap"><h2>${L.how}</h2>
 <ol class="steps">${L.steps.map(([h, p]) => html`<li><h3>${h}</h3><p>${p}</p></li>`)}</ol></section>
 ${more.length ? html`<section class="block wrap"><h2>${L.more}</h2><ul class="games">${more.map((g) => card(g, lang))}</ul></section>` : ''}`;
-  return shell({ lang, path: `trainers/${t.id}/`, title: L.title(t), about: L.about(t), cls: theme(t), art: look(t).wide, image: t.cover ? look(t).wide : '/assets/og.jpg', script: 'page.js', contact, stamp, body,
+  return shell({ lang, path: `trainers/${t.id}/`, title: L.title(t), about: L.about(t), cls: theme(t), art: look(t).wide, image: look(t).share, script: 'page.js', contact, stamp, body,
     structured: { '@type': 'SoftwareApplication', name: `${t.title} trainer`, description: tx(t.summary, lang), applicationCategory: 'UtilitiesApplication', operatingSystem: 'Windows 10, Windows 11', softwareVersion: t.version, dateModified: t.updated, url: SITE + pageOf(t, lang), inLanguage: lang, isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' }, ...(t.file ? { downloadUrl: `${SITE}/${t.file}`, fileSize: fmtSize(t.size) } : {}) } });
 }
 

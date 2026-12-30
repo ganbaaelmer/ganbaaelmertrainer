@@ -14,5 +14,5 @@ const isColor = (c) => /^#[0-9a-f]{6}$/i.test(c || '');
 /** Images and colours for one trainer: its own cover when it has one, otherwise a preset. */
 export function look(t) {
   const key = Object.hasOwn(ART, t.art || '') ? t.art : 'coast'; const a = ART[key]; const wide = `/${t.cover || `assets/art/${key}.webp`}`;
-  return { wide, poster: wide.replace(/\.webp$/, '-p.webp'), ground: isColor(t.ground) ? t.ground : a.ground, accent: isColor(t.accent) ? t.accent : a.accent };
+  return { wide, poster: wide.replace(/\.webp$/, '-p.webp'), share: wide.replace(/\.webp$/, '-s.jpg'), ground: isColor(t.ground) ? t.ground : a.ground, accent: isColor(t.accent) ? t.accent : a.accent };
 }

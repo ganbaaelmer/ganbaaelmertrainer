@@ -13,8 +13,9 @@ export const slug = (t) => t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+
 const lum = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 export const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 export const posterOf = (cover) => cover.replace(/\.webp$/, '-p.webp');
+export const shareOf = (cover) => cover.replace(/\.webp$/, '-s.jpg');
 /** Every file a list of trainers points at. */
-export const filesOf = (trainers) => trainers.flatMap((t) => [t.file, ...(t.cover ? [t.cover, posterOf(t.cover)] : [])]).filter(Boolean);
+export const filesOf = (trainers) => trainers.flatMap((t) => [t.file, ...(t.cover ? [t.cover, posterOf(t.cover), shareOf(t.cover)] : [])]).filter(Boolean);
 
 /** Returns a list of problems in plain Mongolian; empty means the data can be published. */
 export function validate(trainers) {

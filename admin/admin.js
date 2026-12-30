@@ -4,7 +4,7 @@ import { fmtSize, titleClass } from '../assets/render.js';
 import { makeCover } from './cover.js';
 import { build } from './pages.js';
 import { MIN, forget, keep, ready, unlock } from './vault.js';
-import { MAX_FILE, REPO, Site, filesOf, posterOf, safeName, sha256, slug, validate } from './github.js';
+import { MAX_FILE, REPO, Site, filesOf, posterOf, safeName, sha256, shareOf, slug, validate } from './github.js';
 const $ = (s) => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -140,7 +140,7 @@ $('#publish').addEventListener('click', async () => {
     const undo = [];
     for (const [t, u] of uploads) { undo.push([t, t.file, t.size, t.sha256]); t.file = `downloads/${t.id}/${u.name}`; t.size = u.bytes.length; t.sha256 = await sha256(u.bytes); add.push({ path: t.file, bytes: u.bytes }); }
     const oldCover = [...covers.keys()].map((t) => [t, t.cover]);
-    for (const [t, c] of covers) { t.cover = `covers/${t.id}-${(await sha256(c.wide)).slice(0, 8)}.webp`; add.push({ path: t.cover, bytes: c.wide }, { path: posterOf(t.cover), bytes: c.poster }); }
+    for (const [t, c] of covers) { t.cover = `covers/${t.id}-${(await sha256(c.wide)).slice(0, 8)}.webp`; add.push({ path: t.cover, bytes: c.wide }, { path: posterOf(t.cover), bytes: c.poster }, { path: shareOf(t.cover), bytes: c.share }); }
     const now = new Set(filesOf(data.trainers));
     const pages = build(data); const old = [...build(JSON.parse(saved)).keys()].filter((p) => !pages.has(p));
     try { await site.publish(data, 'Update trainers from the admin page', { add, text: [...pages], remove: [...before.filter((f) => !now.has(f)), ...old] }); }

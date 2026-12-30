@@ -8,7 +8,7 @@
       "gameVersion": "1.4.1",
       "steam": "3768760",
       "video": "jfRZRwu4aEc",
-      "version": "1.3",
+      "version": "1.4",
       "status": "beta",
       "updated": "2026-12-30",
       "summary": {
@@ -16,9 +16,9 @@
         "mn": "Кампанит ажилд дуусдаггүй амь, сум, цэнэглэлтгүй буудлага, далд горим зэрэг. Нэг жижиг файл, суулгах шаардлагагүй."
       },
       "art": "spy",
-      "file": "downloads/007-first-light/FirstLightTrainer-1.3.zip",
-      "size": 233395,
-      "sha256": "d3a90ebb25d2c695be6d80fad7d18a3c85fbafe1ca6f80fff8b3df9c5b7dc8d5",
+      "file": "downloads/007-first-light/FirstLightTrainer-1.4.zip",
+      "size": 235441,
+      "sha256": "373d847977b17baaea1c23bde17c20ef1ec889a1230d681e25c2f9752aea81b7",
       "keys": [
         {
           "key": "1",
@@ -133,6 +133,14 @@
       ],
       "changelog": [
         {
+          "version": "1.4",
+          "date": "2026-12-30",
+          "text": {
+            "en": "The credit and the site address are at the bottom of the window.",
+            "mn": "Цонхны доод талд зохиогчийн нэр, сайтын хаяг нэмэгдсэн."
+          }
+        },
+        {
           "version": "1.3",
           "date": "2026-12-30",
           "text": {
@@ -176,7 +184,7 @@
       "gameVersion": "build 53397",
       "steam": "4836540",
       "video": "UMB1ozu4Hvo",
-      "version": "1.0",
+      "version": "1.2",
       "status": "beta",
       "updated": "2026-12-30",
       "summary": {
@@ -184,9 +192,9 @@
         "mn": "Ганцаараа тоглоход дуусдаггүй нөөц, шууд бэлэн болох цэрэг, хүлээлтгүй чадвар зэрэг. Нэг жижиг файл, суулгах шаардлагагүй."
       },
       "art": "front",
-      "file": "downloads/company-of-heroes-3-final-stand/CoH3FinalStandTrainer-1.0.zip",
-      "size": 228026,
-      "sha256": "e0712bc9f1865ef8ad01419b20cb85d6cbdb81cd066cbb1014890513dfe38bc5",
+      "file": "downloads/company-of-heroes-3-final-stand/CoH3FinalStandTrainer-1.2.zip",
+      "size": 234571,
+      "sha256": "ff980411f4795df8e140ac68afa1f4058776bd795ba20f6ad62bec6820af5711",
       "keys": [
         {
           "key": "1",
@@ -276,6 +284,22 @@
         }
       ],
       "changelog": [
+        {
+          "version": "1.2",
+          "date": "2026-12-30",
+          "text": {
+            "en": "Fixed Unlimited Resources and Unlimited Command Points not filling up.",
+            "mn": "Unlimited Resources, Unlimited Command Points дүүрэхгүй байсныг зассан."
+          }
+        },
+        {
+          "version": "1.1",
+          "date": "2026-12-30",
+          "text": {
+            "en": "Fixed the trainer waiting for a match that had already started, and One-Hit Kills not working in real matches.",
+            "mn": "Тоглолт эхэлсэн байхад trainer хүлээсээр байдаг алдаа, One-Hit Kills жинхэнэ тоглолтод ажиллахгүй байсныг зассан."
+          }
+        },
         {
           "version": "1.0",
           "date": "2026-12-30",
