@@ -1,13 +1,18 @@
 import { look } from './art.js';
 import { filmUrl, menu, newest, pageOf, pick, theme } from './render.js';
-import { L, lang } from './site.js';
+import { L, calm, lang } from './site.js';
 const $ = (s) => document.querySelector(s);
 const rail = $('#rail'); const tiles = rail ? [...rail.children] : [];
 let games = null, now = tiles[0]?.dataset.id;
 const load = () => (games ??= fetch('/data/trainers.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => newest(d.trainers)).catch((e) => { games = null; throw e; }));
 
 /* The cheat menu: click a row or press the real numpad key. */
-const flip = (b) => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.lastElementChild.textContent = on ? 'ON' : 'OFF'; $('.say').textContent = b.dataset.desc; };
+const flip = (b) => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.lastElementChild.textContent = on ? 'ON' : 'OFF'; $('.say').textContent = b.dataset.desc; wave(b); };
+/** Light runs through the keys from the one that was pressed. */
+function wave(b) {
+  if (calm) return; const all = [...document.querySelectorAll('#menu .cap')], from = all.indexOf(b.firstElementChild);
+  all.forEach((c, i) => c.animate([{ transform: 'none', filter: 'none' }, { transform: 'scale(1.22)', filter: 'brightness(1.5)' }, { transform: 'none', filter: 'none' }], { duration: 320, delay: Math.abs(i - from) * 38, easing: 'ease-out' }));
+}
 $('#menu')?.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) flip(b); });
 
 /* The official trailer opens in a dialog; the player only loads when someone asks for it. */
@@ -38,9 +43,16 @@ const step = (d) => { if (tiles.length) { const i = tiles.findIndex((b) => b.dat
 rail?.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) select(b.dataset.id); });
 rail?.addEventListener('pointerenter', () => load().catch(() => {}), { once: true });
 
+/* The little game loads when its section comes near. */
+let play = null; const near = new IntersectionObserver((s) => { if (s.some((x) => x.isIntersecting)) { near.disconnect(); import('./play.js').then((m) => { play = m; }).catch(console.error); } }, { rootMargin: '600px' }); near.observe($('#try'));
+
+/* The backdrop leans a little towards the pointer. */
+if (!calm && matchMedia('(hover:hover)').matches) $('.stage').addEventListener('pointermove', (e) => { const a = $('#art').style; a.setProperty('--mx', (e.clientX / innerWidth - 0.5).toFixed(3)); a.setProperty('--my', (e.clientY / innerHeight - 0.5).toFixed(3)); });
+
 const onStage = () => scrollY < innerHeight * 0.8;
 addEventListener('keydown', (e) => {
   if (film.open || e.ctrlKey || e.altKey || e.metaKey || e.target.matches?.('input,textarea,select')) return;
+  if (play?.key(e)) return e.preventDefault();
   const key = { NumpadAdd: '+', NumpadSubtract: '-', NumpadMultiply: '*', NumpadDivide: '/', NumpadDecimal: '.' }[e.code] ?? /^Numpad(\d)$/.exec(e.code)?.[1];
   if (key !== undefined) { const b = onStage() && [...document.querySelectorAll('#menu button')].find((x) => x.dataset.key === key); if (b) { e.preventDefault(); if (!e.repeat) { flip(b); b.scrollIntoView({ block: 'nearest' }); } } }
   else if ((e.code === 'ArrowRight' || e.code === 'ArrowLeft') && tiles.length && onStage()) { e.preventDefault(); step(e.code === 'ArrowRight' ? 1 : -1); }

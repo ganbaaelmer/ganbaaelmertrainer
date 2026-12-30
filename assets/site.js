@@ -11,5 +11,11 @@ export function relativeTimes(node = document) {
   }
 }
 relativeTimes();
+export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* Cards tilt under the pointer. */
+if (!calm && matchMedia('(hover:hover)').matches) for (const p of document.querySelectorAll('.game .poster')) {
+  p.addEventListener('pointermove', (e) => { const r = p.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; for (const [k, v] of [['--rx', `${(0.5 - y) * 14}deg`], ['--ry', `${(x - 0.5) * 16}deg`], ['--gx', `${x * 100}%`], ['--gy', `${y * 100}%`]]) p.style.setProperty(k, v); });
+  p.addEventListener('pointerleave', () => { for (const k of ['--rx', '--ry']) p.style.removeProperty(k); });
+}
 const top = document.querySelector('.top'); const solid = () => top.classList.toggle('solid', scrollY > 24);
 addEventListener('scroll', solid, { passive: true }); solid();

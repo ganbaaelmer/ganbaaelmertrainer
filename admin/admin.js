@@ -93,7 +93,7 @@ function form(t) {
     if (f.size > MAX_FILE) return say(`Файл хэт том байна. Дээд хэмжээ ${fmtSize(MAX_FILE)}.`, 'bad');
     const bytes = new Uint8Array(await f.arrayBuffer()); uploads.set(t, { name: safeName(f.name), bytes }); t.updated = today(); say(''); draw();
   };
-  const takePicture = async (f) => { try { const c = await makeCover(f); covers.set(t, c); t.accent = c.accent; t.ground = c.ground; say(''); draw(); } catch (e) { say(e.message, 'bad'); } };
+  const takePicture = async (f) => { try { const c = await makeCover(f); covers.set(t, c); t.accent = c.accent; say(''); draw(); } catch (e) { say(e.message, 'bad'); } };
   const preview = el('div', { class: 'poster' }, el('img', { src: cover ? cover.url : l.poster, alt: '' }), el('h3', { class: titleClass(t.title || 'Game') }, t.title || 'Тоглоомын нэр')); preview.style.setProperty('--ground', l.ground);
   const own = !!(cover || t.cover);
   const keyRow = (k, i) => el('li', {},
@@ -112,7 +112,7 @@ function form(t) {
         field('Тоглоомын нэр', t.title, (v) => { t.title = v; if (isNew) { t.id = slug(v); $('#slug input').value = t.id; } }, { class: 'full' }),
         field('Trainer-ийн хувилбар', t.version, (v) => { t.version = v.trim(); }), select('Төлөв', t.status, Object.entries(T.mn.status), (v) => { t.status = v; })),
       drop(own || !isNew ? 'Зураг солих' : 'Зураг оруулах', cover ? 'Нийтлэхэд бэлэн.' : 'Хэвтээ, 1920 цэгээс өргөн нь тохиромжтой. Дарж сонго, эсвэл энд чирж оруул.', 'image/*', takePicture),
-      own ? el('div', { class: 'own' }, el('label', {}, el('span', {}, 'Товчны өнгө'), color), el('button', { type: 'button', class: 'x', onclick: () => { covers.delete(t); delete t.cover; delete t.accent; delete t.ground; draw(); } }, 'Зургийг хасах'))
+      own ? el('div', { class: 'own' }, el('label', {}, el('span', {}, 'Товчны өнгө'), color), el('button', { type: 'button', class: 'x', onclick: () => { covers.delete(t); delete t.cover; delete t.accent; draw(); } }, 'Зургийг хасах'))
         : select('Эсвэл бэлэн зураг', ART[t.art] ? t.art : 'coast', Object.entries(ART).map(([k, a]) => [k, a.name]), (v) => { t.art = v; }),
       drop(t.file || up ? 'Trainer файл солих' : 'Trainer файл оруулах', fileInfo, '.zip,.exe', takeFile))),
     el('div', { class: 'folds' },

@@ -122,6 +122,29 @@ def test_no_sideways_scroll(page: Page, many: str, width: int) -> None:
         page.goto(many + path); assert page.evaluate("document.documentElement.scrollWidth") <= width, path
 
 
+def test_play(page: Page, site: str) -> None:
+    """The little game: keys switch cheats, health runs out without them, and it stops when it is off the screen."""
+    refused: list[str] = []; page.on("console", lambda m: refused.append(m.text) if m.type == "error" and "Content Security" in m.text else None)
+    page.goto(f"{site}/"); page.keyboard.press("Numpad1"); expect(page.locator("#menu [data-key='1']")).to_have_attribute("aria-pressed", "true")
+    page.locator("#try").scroll_into_view_if_needed(); page.get_by_role("button", name="Play", exact=True).click(); expect(page.locator("#veil")).to_be_hidden()
+    page.keyboard.press("Numpad2"); page.keyboard.press("3"); on = page.locator("#pad [aria-pressed=true]"); expect(on).to_have_count(2); expect(page.locator("#hint")).to_have_text("No Reload is on.")
+    page.locator("#pad [data-key='3']").click(); expect(on).to_have_count(1); expect(page.locator("#hint")).to_have_text("No Reload is off."); page.keyboard.press("NumpadAdd"); expect(page.locator("#hint")).to_have_text("Game speed is 1.25×.")
+    for _ in range(3): page.keyboard.press("NumpadAdd")
+    expect(page.locator("#veil p")).to_contain_text("You lasted", timeout=60000); expect(page.locator("#hint")).to_contain_text("Press 1 for Unlimited Health")
+    page.keyboard.press("Numpad1"); page.get_by_role("button", name="Play again").click(); page.locator("#game").focus(); page.keyboard.down("Space"); page.wait_for_timeout(1500); page.keyboard.up("Space"); expect(page.locator("#veil")).to_be_hidden()
+    page.evaluate("scrollTo(0, 0)"); expect(page.locator("#go")).to_have_text("Continue"); assert refused == []
+
+
+def test_accent_from_picture() -> None:
+    """The colour taken from an uploaded picture is never washed out and can always be read."""
+    js = """import { accentOf } from './admin/cover.js'; import { contrast } from './admin/github.js'; import { GROUND } from './assets/art.js';
+    const px = (list) => new Uint8ClampedArray(list.flatMap(([n, ...c]) => Array.from({ length: n }, () => [...c, 255]).flat()));
+    console.log(JSON.stringify([px([[1800, 40, 38, 34], [500, 200, 110, 40]]), px([[2000, 20, 30, 90], [300, 40, 60, 220]]), px([[2300, 120, 120, 120]])].map((p) => [accentOf(p), contrast(accentOf(p), GROUND)])));"""
+    out = json.loads(subprocess.run(["node", "--input-type=module", "-e", js], cwd=ROOT, check=True, capture_output=True, text=True).stdout)
+    assert all(re.fullmatch(r"#[0-9a-f]{6}", c) and k >= 6 for c, k in out), out; assert out[2][0] == "#ffd93b"
+    assert int(out[0][0][1:3], 16) > int(out[0][0][5:7], 16) and int(out[1][0][5:7], 16) > int(out[1][0][1:3], 16)
+
+
 def test_old_links(page: Page, site: str) -> None:
     page.goto(f"{site}/trainer/?id={TRAINERS[0]['id']}"); page.wait_for_url(f"**/trainers/{TRAINERS[0]['id']}/")
 

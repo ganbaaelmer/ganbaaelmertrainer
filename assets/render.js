@@ -25,7 +25,7 @@ export function pick(t, lang, page = false) {
   const L = T[lang]; const name = page ? `${t.title} trainer` : t.title;
   const head = page ? html`<h1 class="${titleClass(name)}">${name}</h1>` : html`<h2 class="${titleClass(name)}">${name}</h2>`;
   return html`${head}
-<p class="facts"><span class="state">${L.status[t.status] || L.status.stable}</span><span>${`${t.platform} ${t.gameVersion}`.trim()}</span><span>${L.count(t.keys.length)}</span>${t.file ? html`<span>${fmtSize(t.size)}</span>` : ''}</p>
+<p class="facts"><span class="state ${raw(L.status[t.status] ? t.status : 'stable')}">${L.status[t.status] || L.status.stable}</span><span>${`${t.platform} ${t.gameVersion}`.trim()}</span><span>${L.count(t.keys.length)}</span>${t.file ? html`<span>${fmtSize(t.size)}</span>` : ''}</p>
 <p class="about">${tx(t.summary, lang)}</p>
 <div class="go">${download(t, L)}${page ? '' : html`<a class="button quiet" href="${pageOf(t, lang)}">${L.details}</a>`}${!page && isVideo(t.video) ? html`<a class="button quiet" href="https://www.youtube.com/watch?v=${t.video}" data-film="${t.video}">${L.watch}</a>` : ''}</div>`;
 }
@@ -34,5 +34,5 @@ export const menu = (t, lang) => html`<h2>${T[lang].cheats}</h2>
 <p class="say" aria-live="polite">${T[lang].try}</p>`;
 export const tile = (t, on) => html`<button type="button" class="${theme(t)}" data-id="${t.id}"${on ? raw(' aria-current="true"') : ''}><img src="${look(t).poster}" alt=""><span class="${titleClass(t.title)}">${t.title}</span></button>`;
 export const time = (d, lang) => html`<time datetime="${d}">${T[lang].updated.on(d)}</time>`;
-export const card = (t, lang) => html`<li class="game ${theme(t)}" data-title="${t.title.toLowerCase()}" data-store="${t.platform}"><a href="${pageOf(t, lang)}"><div class="poster"><img src="${look(t).poster}" alt="" loading="lazy" width="600" height="800"><h3 class="${titleClass(t.title)}">${t.title}</h3></div>
+export const card = (t, lang) => html`<li class="game ${theme(t)}" data-title="${t.title.toLowerCase()}" data-store="${t.platform}"><a href="${pageOf(t, lang)}"><div class="poster"><img src="${look(t).poster}" alt="" loading="lazy" width="600" height="800"><h3 class="${titleClass(t.title)}">${t.title}</h3><span class="lights" aria-hidden="true">${t.keys.slice(0, 16).map((k) => html`<i data-key="${k.key}"></i>`)}</span></div>
 <p class="under"><span>${T[lang].count(t.keys.length)}</span><span>${t.platform}</span><span class="fine">${t.status === 'broken' ? T[lang].status.broken : time(t.updated, lang)}</span></p></a></li>`;

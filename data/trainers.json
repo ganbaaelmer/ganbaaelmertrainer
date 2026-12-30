@@ -181,8 +181,7 @@
           }
         }
       ],
-      "accent": "#fcd383",
-      "ground": "#1d1b16",
+      "accent": "#ffc42e",
       "cover": "covers/007-first-light-078e45dd.webp"
     },
     {
@@ -333,8 +332,7 @@
           }
         }
       ],
-      "accent": "#fcd383",
-      "ground": "#1c1a17",
+      "accent": "#ff8a3d",
       "cover": "covers/company-of-heroes-3-final-stand-906cc4cb.webp"
     }
   ]

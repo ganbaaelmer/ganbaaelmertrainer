@@ -1,4 +1,5 @@
 // Everything the admin page does on GitHub. No DOM here, so the tests run the same file in Node.
+import { GROUND } from '../assets/art.js';
 export const REPO = { owner: 'ganbaaelmer', repo: 'ganbaaelmertrainer', branch: 'main' };
 export const DATA = 'data/trainers.json';
 export const MAX_FILE = 50 * 1024 * 1024;
@@ -29,7 +30,7 @@ export function validate(trainers) {
     if (t.video && !/^[\w-]{11}$/.test(t.video)) bad.push(`${n}: YouTube-ийн линк буруу байна.`);
     if (!t.version) bad.push(`${n}: trainer-ийн хувилбарыг бичнэ үү.`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(t.updated || '')) bad.push(`${n}: огноог сонгоно уу.`);
-    if (t.accent && t.ground && contrast(t.accent, t.ground) < 4.5) bad.push(`${n}: өнгө нь дэвсгэр дээрээ уншигдахгүй байна. Илүү цайвар өнгө сонгоно уу.`);
+    if (t.accent && contrast(t.accent, GROUND) < 4.5) bad.push(`${n}: өнгө нь дэвсгэр дээрээ уншигдахгүй байна. Илүү цайвар өнгө сонгоно уу.`);
     const ks = (t.keys || []).map((k) => k.key); if (new Set(ks).size !== ks.length) bad.push(`${n}: нэг товч хоёр удаа орсон байна.`);
     if ((t.keys || []).some((k) => !k.name)) bad.push(`${n}: товч бүр нэртэй байх ёстой.`);
   }

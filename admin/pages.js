@@ -27,9 +27,9 @@ ${art ? html`<link rel="preload" href="${art}" as="image" fetchpriority="high">
 ${ld(structured)}
 </head>
 <body>
-<a class="skip" href="${home}#games">${L.skip}</a>
+<a class="skip" href="${home}#games">${L.skip}</a><div class="strip" aria-hidden="true"></div>
 <header class="top"><div class="wrap"><a class="brand" href="${home}"><img src="/assets/icon.svg" alt="" width="34" height="34"><span>Ganbaa Elmer <i>Trainer</i></span></a>
-<nav><a href="${home}#games">${L.nav[0]}</a><a href="${home}#how">${L.nav[1]}</a><a href="${home}#faq">${L.nav[2]}</a><a class="lang" href="${base(other)}${path}" lang="${other}" hreflang="${other}">${L.other}</a></nav></div></header>
+<nav><a href="${home}#games">${L.nav[0]}</a><a href="${home}#try">${L.nav[1]}</a><a href="${home}#how">${L.nav[2]}</a><a href="${home}#faq">${L.nav[3]}</a><a class="lang" href="${base(other)}${path}" lang="${other}" hreflang="${other}">${L.other}</a></nav></div></header>
 <main>
 ${body}
 </main>
@@ -40,12 +40,23 @@ ${body}
 }
 const stageArt = (t) => html`<div class="art" id="art">${t ? html`<img class="on" src="${look(t).wide}" alt="" fetchpriority="high">` : ''}</div>`;
 
+/** A numpad with the keys that do something in the little game lit up. */
+function tryIt(L) {
+  const P = L.play; const lit = (k, cls = '') => html`<button type="button" class="key ${cls}" data-key="${k}"${raw(/\d/.test(k) ? ' aria-pressed="false"' : '')} aria-label="${k === '-' ? '−' : k} ${P.keys[k][1]}"><b>${legend(k)}</b><span>${P.keys[k][0]}</span></button>`; const dead = (k, cls = '') => html`<span class="key dead ${cls}" aria-hidden="true"><b>${k}</b></span>`;
+  return html`<section class="try" id="try"><div class="wrap">
+<div class="intro"><h2>${L.what}</h2><p class="about">${L.whatText}</p><p class="about">${P.text}</p></div>
+<div class="play"><div class="screen"><canvas id="game" tabindex="-1" role="img" aria-label="${P.game}"></canvas><div class="veil" id="veil"><p></p><button type="button" class="button" id="go">${P.start}</button></div></div>
+<div class="told"><p id="hint" aria-live="polite">${P.aim}</p><button type="button" class="link" id="mute">${P.sound[0]}</button></div></div>
+<div class="desk"><div class="pad" id="pad" role="group" aria-label="${P.pad}">${dead('Num', 'lock')}${dead('/')}${dead('*')}${lit('-')}${dead('7')}${dead('8')}${dead('9')}${lit('+', 'tall')}${lit('4')}${lit('5')}${lit('6')}${lit('1')}${lit('2')}${lit('3')}${dead('↵', 'tall')}${dead('0', 'broad')}${dead('.')}</div></div>
+</div></section>`;
+}
+
 function homePage(games, lang, { contact, stamp }) {
   const L = T[lang]; const t = games[0]; const stores = [...new Set(games.map((g) => g.platform).filter(Boolean))].sort();
   const chip = (group, value, label, on) => html`<button type="button" data-${raw(group)}="${value}" aria-pressed="${on ? 'true' : 'false'}">${label}</button>`;
   const spare = Math.max(1, 4 - games.length);
   const body = html`<section class="stage" aria-label="${L.chosen}">${stageArt(t)}
-<div class="wrap"><h1>${L.h1}</h1>
+<div class="wrap"><h1>${L.h1.split(/(\S+-\S+)/).map((w, i) => (i % 2 ? html`<span class="nb">${w}</span>` : w))}</h1>
 <div class="pick" id="pick">${t ? pick(t, lang) : html`<h2 class="mid">${L.empty}</h2>`}</div>
 ${t ? html`<div class="menu" id="menu"${t.keys.length ? '' : raw(' hidden')}>${menu(t, lang)}</div>` : ''}
 ${games.length > 1 ? html`<div class="rail" id="rail" role="group" aria-label="${L.pickGame}">${games.slice(0, 12).map((g, i) => tile(g, !i))}</div>` : ''}</div>
@@ -55,7 +66,7 @@ ${games.length > 3 ? html`<div class="tools"><input class="find" id="find" type=
 ` : ''}<ul class="games" id="list">${games.map((g) => card(g, lang))}<li class="slot"><h3>${L.next}</h3><p class="fine">${L.nextText}</p>${contact ? html`<a href="${contact}">${L.ask}</a>` : ''}</li>${Array.from({ length: spare - 1 }, () => html`<li class="slot" aria-hidden="true"></li>`)}</ul>
 <p class="none" id="none" hidden>${L.none}</p></section>
 <dialog id="film" aria-label="${L.film}"><button type="button" class="link">${L.close}</button></dialog>
-<section class="block wrap split"><h2>${L.what}</h2><p class="about">${L.whatText}</p></section>
+${tryIt(L)}
 <section class="block wrap" id="how"><h2>${L.how}</h2>
 <ol class="steps">${L.steps.map(([h, p]) => html`<li><h3>${h}</h3><p>${p}</p></li>`)}</ol></section>
 <section class="block wrap" id="faq"><h2>${L.faq}</h2>
@@ -71,7 +82,7 @@ function gamePage(t, games, lang, { contact, stamp }) {
 <div class="block wrap detail"><div>
 ${isVideo(t.video) ? html`<section><h2>${L.film}</h2><iframe class="film" src="${filmUrl(t.video)}" title="${t.title}, ${L.film}" loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></section>
 ` : ''}${/^\d+$/.test(t.steam || '') ? html`<section><h2>${L.official}</h2><iframe class="steam" src="https://store.steampowered.com/widget/${t.steam}/" title="${t.title}, Steam" loading="lazy"></iframe></section>
-` : ''}<section><h2>${L.cheats}</h2><ul class="cheats">${t.keys.map((k) => html`<li><span class="cap"><span class="sr">${L.key} </span>${legend(k.key)}</span><div><h3>${k.name}</h3>${tx(k.desc, lang) ? html`<p>${tx(k.desc, lang)}</p>` : ''}</div></li>`)}</ul></section></div><div>
+` : ''}<section><h2>${L.cheats}</h2><ul class="cheats">${t.keys.map((k) => html`<li data-key="${k.key}"><span class="cap"><span class="sr">${L.key} </span>${legend(k.key)}</span><div><h3>${k.name}</h3>${tx(k.desc, lang) ? html`<p>${tx(k.desc, lang)}</p>` : ''}</div></li>`)}</ul></section></div><div>
 ${notes.length ? html`<section><h2>${L.notes}</h2><ul class="notes">${notes.map((n) => html`<li>${n}</li>`)}</ul></section>
 ` : ''}<section><h2>${L.file}</h2><dl class="specs">${specs.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}${t.sha256 ? html`<div><dt>${S.sha}</dt><dd><span id="sha">${t.sha256}</span><br><button type="button" class="link" id="copy" data-done="${L.copied}" data-fail="${L.copyFail}">${L.copy}</button></dd></div>` : ''}</dl></section>
 ${log.length ? html`<section><h2>${L.news}</h2><ul class="log">${log.map((c) => html`<li><h3>${c.version} (${c.date})</h3><p>${tx(c.text, lang)}</p></li>`)}</ul></section>` : ''}</div></div>
@@ -87,7 +98,7 @@ const hash = (s) => { let h = 5381; for (const c of s) h = (h * 33 ^ c.charCodeA
 /** path -> text for everything generated from the data. */
 export function build(data) {
   const games = newest(data.trainers); const out = new Map(); const contact = /^(https:\/\/|mailto:)/.test(data.contact || '') ? data.contact : ''; const map = [];
-  const css = games.map((t) => { const l = look(t); return `.${theme(t)}{--ground:${l.ground};--accent:${l.accent}}\n`; }).join(''); const extra = { contact, stamp: hash(css) };
+  const css = games.map((t) => { const l = look(t); return `.${theme(t)}{--accent:${l.accent}}\n`; }).join(''); const extra = { contact, stamp: hash(css) };
   for (const lang of LANGS) {
     const dir = base(lang).slice(1); out.set(`${dir}index.html`, homePage(games, lang, extra)); map.push([SITE + base(lang), games[0]?.updated]);
     for (const t of games) { out.set(`${dir}trainers/${t.id}/index.html`, gamePage(t, games, lang, extra)); map.push([SITE + pageOf(t, lang), t.updated]); }
