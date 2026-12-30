@@ -19,6 +19,22 @@
       "file": "downloads/007-first-light/FirstLightTrainer-1.5.zip",
       "size": 245403,
       "sha256": "394a760e4520d92cabc3df091eedf14546e17c1ed6e733a9224d8a947364ae18",
+      "mongol": {
+        "version": "1.0",
+        "status": "beta",
+        "file": "downloads/007-first-light/FirstLight-Mongol-1.0.zip",
+        "size": 1152205,
+        "sha256": "8ca9168cbf5bfff999fe26082b31ce579cde99ce5f3e156f6b2a5525867018d7",
+        "done": 99,
+        "about": {
+          "en": "Menus and subtitles in Mongolian. Voices stay in English.",
+          "mn": "Цэс, хадмал бүгд монгол хэлээр. Дуу хоолой англиараа."
+        },
+        "how": {
+          "en": "In the game open Settings, Language, Text language and choose «Монгол».",
+          "mn": "Тоглоом дотор Settings, Language, Text language-ийг нээгээд «Монгол»-ыг сонго."
+        }
+      },
       "keys": [
         {
           "key": "1",
@@ -202,6 +218,21 @@
       "file": "downloads/company-of-heroes-3-final-stand/CoH3FinalStandTrainer-1.4.zip",
       "size": 246729,
       "sha256": "8e5dad011352467591ca83e036f4d186b6b66e52f8ab370b2142751e70269f41",
+      "mongol": {
+        "version": "1.0",
+        "status": "beta",
+        "file": "downloads/company-of-heroes-3-final-stand/FinalStand-Mongol-1.0.zip",
+        "size": 205293,
+        "sha256": "b4f46c04ded7c3af122413ea022d730520db64e8d3ec6e6c598085b7056a4744",
+        "about": {
+          "en": "All of Final Stand’s own text: menus, upgrades, objectives and tips. Text it shares with the main game, such as unit names, is still in English.",
+          "mn": "Final Stand-ийн өөрийн бүх текст: цэс, сайжруулалт, зорилго, зөвлөгөө. Үндсэн тоглоомтой хамтын текст, жишээ нь цэргийн нэр, одоохондоо англиараа."
+        },
+        "how": {
+          "en": "Keep the game’s language on English in Steam and start it as usual.",
+          "mn": "Steam дээр тоглоомын хэл English байх ёстой. Тоглоомоо ердийнхөөрөө нээ."
+        }
+      },
       "keys": [
         {
           "key": "1",
@@ -353,6 +384,22 @@
       "file": "downloads/ghost-of-tsushima-directors-cut/GhostOfTsushimaTrainer-1.0.zip",
       "size": 250396,
       "sha256": "de092c5a87f2fc537e6d13379082af74e469162ced37f7c700d2ebb6cdc224cc",
+      "mongol": {
+        "version": "1.0",
+        "status": "beta",
+        "file": "downloads/ghost-of-tsushima-directors-cut/GhostOfTsushima-Mongol-1.0.zip",
+        "size": 252063,
+        "sha256": "09da72d403205976d1a046d715cacbdfacf74b08ed7fd6cf1bca0b1249ba706b",
+        "done": 9,
+        "about": {
+          "en": "Menus, settings, buttons, objectives and tutorials so far. Subtitles are still in English.",
+          "mn": "Одоогоор цэс, тохиргоо, товч, зорилго, сургалтын зөвлөгөө монгол. Ярианы хадмал англиараа."
+        },
+        "how": {
+          "en": "In the game open Options, Text Language and choose Russian. Mongolian takes its place.",
+          "mn": "Тоглоом дотор Options, Text Language-ийг нээгээд Russian-г сонго. Монгол хэл түүний байранд сууна."
+        }
+      },
       "keys": [
         {
           "key": "1",

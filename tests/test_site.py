@@ -80,10 +80,10 @@ def test_pages_match_data(built: Path) -> None:
 
 
 def test_downloads_match_checksums() -> None:
-    for t in TRAINERS:
-        if t["file"] and (ROOT / "downloads").exists():
-            data = (ROOT / t["file"]).read_bytes()
-            assert (len(data), hashlib.sha256(data).hexdigest()) == (t["size"], t["sha256"])
+    for f in [*TRAINERS, *(t["mongol"] for t in TRAINERS if t.get("mongol"))]:
+        if f["file"] and (ROOT / "downloads").exists():
+            data = (ROOT / f["file"]).read_bytes()
+            assert (len(data), hashlib.sha256(data).hexdigest()) == (f["size"], f["sha256"])
 
 
 def test_seo_and_links() -> None:
@@ -153,6 +153,17 @@ def test_accent_from_picture() -> None:
     out = json.loads(subprocess.run(["node", "--input-type=module", "-e", js], cwd=ROOT, check=True, capture_output=True, text=True).stdout)
     assert all(re.fullmatch(r"#[0-9a-f]{6}", c) and k >= 6 for c, k in out), out; assert out[2][0] == "#ffd93b"
     assert int(out[0][0][1:3], 16) > int(out[0][0][5:7], 16) and int(out[1][0][5:7], 16) > int(out[1][0][1:3], 16)
+
+
+def test_mongolian(page: Page, site: str) -> None:
+    """Every game with a language pack offers it on the home page and explains it on its own page, in both languages."""
+    for t in (t for t in TRAINERS if t.get("mongol")):
+        for lang, base, button in (("en", "/", "Mongolian language"), ("mn", "/mn/", "Монгол хэл")):
+            page.goto(site + base)
+            if page.locator(f"#rail [data-id='{t['id']}']").count(): page.locator(f"#rail [data-id='{t['id']}']").click()
+            page.locator("#pick").get_by_role("link", name=button).click(); page.wait_for_url(f"**{base}trainers/{t['id']}/#mongol")
+            box = page.locator("#mongol"); expect(box.locator(".steps li")).to_have_count(3); expect(box).to_contain_text(t["mongol"]["how"][lang]); expect(box).to_contain_text(t["mongol"]["about"][lang]); expect(box).to_contain_text(t["mongol"]["sha256"])
+            assert t["mongol"]["file"] in box.locator("[download]").get_attribute("href") and "undefined" not in page.content()
 
 
 def test_old_links(page: Page, site: str) -> None:
@@ -227,6 +238,10 @@ def test_admin(page: Page, site: str) -> None:
     page.set_input_files('input[accept=".zip,.exe"]', {"name": "Шинэ Trainer 9.9.zip", "mimeType": "application/zip", "buffer": b"PK" + b"x" * 5000}); expect(page.locator(".drop >> text=Нийтлэхэд бэлэн")).to_be_visible(); publish()
     t = gh.data()[0]; assert t["version"] == "9.9" and gh.read(t["file"])[:2] == b"PK" and t["sha256"] == hashlib.sha256(gh.read(t["file"])).hexdigest()
     assert TRAINERS[0]["file"] not in gh.files and "keep.txt" in gh.files and b"Trainer 9.9" in gh.read(f"trainers/{first}/index.html")
+
+    page.locator("summary", has_text="Монгол хэл").click(); page.set_input_files('input[accept=".exe,.zip"]', {"name": "Mongol 2.0.zip", "mimeType": "application/zip", "buffer": b"PK" + b"y" * 300}); page.locator('.fold[open] label:has-text("Хувилбар") input').fill("2.0"); publish()
+    m = gh.data()[0]["mongol"]; assert m["version"] == "2.0" and m["file"].endswith("/Mongol-2.0.zip") and m["sha256"] == hashlib.sha256(gh.read(m["file"])).hexdigest() and gh.data()[0]["file"] == t["file"] and m["file"].encode() in gh.read(f"mn/trainers/{first}/index.html")
+    page.click("text=Монгол хэлийг хасах"); publish(); assert "mongol" not in gh.data()[0] and m["file"] not in gh.files and b'id="mongol"' not in gh.read(f"trainers/{first}/index.html")
 
     page.click("#add"); page.click("#publish"); expect(page.locator("#msg.bad")).to_contain_text("нэр хоосон")
     page.locator('.grid label:has-text("Тоглоомын нэр") input').fill("Test Game 2"); page.click("text=Cheat нэмэх")

@@ -17,19 +17,22 @@ export const legend = (k) => (k === '-' ? '−' : k);
 export const isVideo = (v) => /^[\w-]{11}$/.test(v || '');
 export const filmUrl = (v, play) => `https://www.youtube-nocookie.com/embed/${v}?rel=0${play ? '&autoplay=1' : ''}`;
 export const isSoon = (t) => t.status === 'soon';
+export const hasMongol = (t) => !!t.mongol?.file;
 /** Newest first; games that have no trainer yet come after the ones that do. */
 export const newest = (list) => list.filter((t) => !t.hidden).sort((a, b) => isSoon(a) - isSoon(b) || b.updated.localeCompare(a.updated) || a.title.localeCompare(b.title));
 /** Game titles are set in the display face and sized by length. */
 export const titleClass = (s) => { const word = Math.max(...s.split(/\s+/).map((x) => x.length)); return `game-title${s.length > 30 || word > 13 ? ' long' : s.length > 17 || word > 9 ? ' mid' : ''}${/[\u0400-\u04ff]/.test(s) ? ' cy' : ''}`; };
 
-const download = (t, L) => (t.file ? html`<a class="button" href="/${t.file}?v=${(t.sha256 || t.version).slice(0, 8)}" download>${L.download}</a>` : html`<span class="button" aria-disabled="true">${L.soon}</span>`);
+/** The address changes with the file, so an old copy is never served. */
+export const fileUrl = (f) => `/${f.file}?v=${(f.sha256 || f.version).slice(0, 8)}`;
+const download = (t, L) => (t.file ? html`<a class="button" href="${fileUrl(t)}" download>${L.download}</a>` : html`<span class="button" aria-disabled="true">${L.soon}</span>`);
 export function pick(t, lang, page = false) {
   const L = T[lang]; const name = page ? `${t.title} trainer` : t.title;
   const head = page ? html`<h1 class="${titleClass(name)}">${name}</h1>` : html`<h2 class="${titleClass(name)}">${name}</h2>`;
   return html`${head}
 <p class="facts"><span class="state ${raw(L.status[t.status] ? t.status : 'stable')}">${L.status[t.status] || L.status.stable}</span><span>${`${t.platform} ${t.gameVersion}`.trim()}</span>${t.keys.length ? html`<span>${L.count(t.keys.length)}</span>` : ''}${t.file ? html`<span>${fmtSize(t.size)}</span>` : ''}</p>
 <p class="about">${tx(t.summary, lang)}</p>
-<div class="go">${isSoon(t) ? '' : download(t, L)}${page ? '' : html`<a class="button quiet" href="${pageOf(t, lang)}">${L.details}</a>`}${!page && isVideo(t.video) ? html`<a class="button quiet" href="https://www.youtube.com/watch?v=${t.video}" data-film="${t.video}">${L.watch}</a>` : ''}</div>`;
+<div class="go">${isSoon(t) ? '' : download(t, L)}${hasMongol(t) ? html`<a class="button quiet" href="${page ? '' : pageOf(t, lang)}#mongol">${L.mongol.button}</a>` : ''}${page ? '' : html`<a class="button quiet" href="${pageOf(t, lang)}">${L.details}</a>`}${!page && isVideo(t.video) ? html`<a class="button quiet" href="https://www.youtube.com/watch?v=${t.video}" data-film="${t.video}">${L.watch}</a>` : ''}</div>`;
 }
 export const menu = (t, lang) => html`<h2>${T[lang].cheats}</h2>
 <ul>${t.keys.map((k) => html`<li><button type="button" aria-pressed="false" data-key="${k.key}" data-desc="${tx(k.desc, lang) || k.name}"><span class="cap">${legend(k.key)}</span><span>${k.name}</span><b aria-hidden="true">OFF</b></button></li>`)}</ul>

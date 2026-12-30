@@ -12,12 +12,14 @@ Trainers for single-player PC games. Static site on GitHub Pages, English by def
 │   ├── pages.js           #   builds every page from the data
 │   └── cover.js           #   resizes covers, picks colours
 ├── assets/                # i18n.js (all texts), render.js (shared markup), art.js + art/ (backdrops), home.js, page.js, style.css
-├── downloads/<game>/      # trainer files
+├── downloads/<game>/      # trainer files and Mongolian language packs
 ├── tests/test_site.py     # pytest: built pages, links, browser and admin flow
 └── tools/build.mjs        # node tools/build.mjs
 ```
 
 Add a game: open `/admin/`, press **Trainer нэмэх**, drop in the picture and the file, then **Нийтлэх**.
+
+A game can also have a Mongolian language pack: the `mongol` part of its entry in `data/trainers.json` (**Монгол хэл** in the admin form). It adds a button and a section with steps to the game's page.
 
 First visit on a device: paste a fine-grained GitHub token for this repository (Contents: read and write) and choose a code. The token is kept in that browser, encrypted with the code (`admin/vault.js`), and later visits need only the code. Five wrong codes erase it. The code is never part of the site.
 

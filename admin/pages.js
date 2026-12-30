@@ -2,7 +2,7 @@
 // Runs in the admin page on publish and in Node (tools/build.mjs).
 import { look } from '../assets/art.js';
 import { LANGS, T, tx } from '../assets/i18n.js';
-import { base, card, filmUrl, fmtSize, html, isSoon, isVideo, legend, menu, newest, pageOf, pick, raw, theme, tile } from '../assets/render.js';
+import { base, card, fileUrl, filmUrl, fmtSize, hasMongol, html, isSoon, isVideo, legend, menu, newest, pageOf, pick, raw, theme, tile } from '../assets/render.js';
 export const SITE = 'https://ganbaaelmertrainer.online';
 const ld = (o) => raw(`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c')}</script>`);
 
@@ -75,11 +75,22 @@ ${tryIt(L)}
     structured: { '@type': 'WebSite', name: L.brand, url: SITE + base(lang), inLanguage: lang } });
 }
 
+/** The download that puts Mongolian into the game, with how to use it. */
+function mongol(t, lang) {
+  const L = T[lang], M = L.mongol, m = t.mongol; const steps = M.steps.map(([h, p]) => [h, p || tx(m.how, lang)]);
+  return html`<section class="block wrap tongue" id="mongol"><div class="split"><h2>${M.title}</h2><div><p class="about">${tx(m.about, lang)}</p>
+<p class="facts"><span class="state ${raw(L.status[m.status] ? m.status : 'stable')}">${L.status[m.status] || L.status.stable}</span>${m.done ? html`<span>${M.done(m.done)}</span>` : ''}<span>${fmtSize(m.size)}</span></p>
+<div class="go"><a class="button" href="${fileUrl(m)}" download>${M.download}</a></div></div></div>
+<ol class="steps three">${steps.map(([h, p]) => html`<li><h3>${h}</h3><p>${p}</p></li>`)}</ol>
+<p class="fine">${M.undo}</p><p class="fine sum">${L.specs.sha}: ${m.sha256}</p></section>
+`;
+}
+
 function gamePage(t, games, lang, { contact, stamp }) {
   const L = T[lang]; const S = L.specs; const soon = isSoon(t); const notes = (t.notes || []).map((n) => tx(n, lang)).filter(Boolean); const log = t.changelog || []; const more = games.filter((g) => g !== t).slice(0, 4);
   const specs = [[S.store, t.platform], [S.game, t.gameVersion], [S.trainer, t.version], [S.updated, t.updated], [S.system, 'Windows 64-bit'], [S.file, t.file && `${t.file.split('/').pop()}, ${fmtSize(t.size)}`]].filter(([, v]) => v);
   const body = html`<section class="stage short">${stageArt(t)}<div class="wrap"><div class="pick">${pick(t, lang, true)}</div></div></section>
-<div class="block wrap detail"><div>
+${hasMongol(t) ? mongol(t, lang) : ''}<div class="block wrap detail"><div>
 ${isVideo(t.video) ? html`<section><h2>${L.film}</h2><iframe class="film" src="${filmUrl(t.video)}" title="${t.title}, ${L.film}" loading="lazy" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></section>
 ` : ''}${/^\d+$/.test(t.steam || '') ? html`<section><h2>${L.official}</h2><iframe class="steam" src="https://store.steampowered.com/widget/${t.steam}/" title="${t.title}, Steam" loading="lazy"></iframe></section>
 ` : ''}${t.keys.length ? html`<section><h2>${L.cheats}</h2><ul class="cheats">${t.keys.map((k) => html`<li data-key="${k.key}"><span class="cap"><span class="sr">${L.key} </span>${legend(k.key)}</span><div><h3>${k.name}</h3>${tx(k.desc, lang) ? html`<p>${tx(k.desc, lang)}</p>` : ''}</div></li>`)}</ul></section>` : ''}</div><div>

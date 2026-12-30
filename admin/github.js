@@ -16,7 +16,7 @@ export const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) 
 export const posterOf = (cover) => cover.replace(/\.webp$/, '-p.webp');
 export const shareOf = (cover) => cover.replace(/\.webp$/, '-s.jpg');
 /** Every file a list of trainers points at. */
-export const filesOf = (trainers) => trainers.flatMap((t) => [t.file, ...(t.cover ? [t.cover, posterOf(t.cover), shareOf(t.cover)] : [])]).filter(Boolean);
+export const filesOf = (trainers) => trainers.flatMap((t) => [t.file, t.mongol?.file, ...(t.cover ? [t.cover, posterOf(t.cover), shareOf(t.cover)] : [])]).filter(Boolean);
 
 /** Returns a list of problems in plain Mongolian; empty means the data can be published. */
 export function validate(trainers) {
@@ -29,6 +29,7 @@ export function validate(trainers) {
     if (t.steam && !/^\d+$/.test(t.steam)) bad.push(`${n}: Steam App ID зөвхөн тоо байна. Дэлгүүрийн хуудасны хаяг дахь /app/ дараах тоо.`);
     if (t.video && !/^[\w-]{11}$/.test(t.video)) bad.push(`${n}: YouTube-ийн линк буруу байна.`);
     if (!t.version && t.status !== 'soon') bad.push(`${n}: trainer-ийн хувилбарыг бичнэ үү.`);
+    if (t.mongol && !t.mongol.version) bad.push(`${n}: монгол хэлний хувилбарыг бичнэ үү.`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(t.updated || '')) bad.push(`${n}: огноог сонгоно уу.`);
     if (t.status !== 'soon' && t.file && !(t.keys || []).length) bad.push(`${n}: cheat нэмнэ үү.`);
     if (t.accent && contrast(t.accent, GROUND) < 4.5) bad.push(`${n}: өнгө нь дэвсгэр дээрээ уншигдахгүй байна. Илүү цайвар өнгө сонгоно уу.`);
