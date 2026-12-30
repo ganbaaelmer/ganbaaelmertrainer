@@ -45,7 +45,7 @@ nav{display:flex;gap:clamp(1rem,2.4vw,2.25rem)}nav a{white-space:nowrap;text-dec
 .art{position:absolute;inset:0;overflow:hidden;z-index:-1;background:var(--ground)}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.05);transition:opacity .6s,transform 1.4s cubic-bezier(.2,.7,.2,1)}
 .art img.on{opacity:1;transform:translate3d(calc(var(--mx,0)*-26px),calc(var(--my,0)*-16px),0) scale(1.035)}
-.art::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,var(--ground),color-mix(in srgb,var(--ground) 45%,transparent) 26%,transparent 58%),linear-gradient(to right,color-mix(in srgb,var(--ground) 84%,transparent),color-mix(in srgb,var(--ground) 58%,transparent) 32%,transparent 64%),linear-gradient(to bottom,color-mix(in srgb,var(--ground) 60%,transparent),transparent 9rem)}
+.art::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,var(--ground),color-mix(in srgb,var(--ground) 62%,transparent) 28%,transparent 66%),linear-gradient(to right,color-mix(in srgb,var(--ground) 88%,transparent),color-mix(in srgb,var(--ground) 76%,transparent) 34%,transparent 76%),linear-gradient(to bottom,color-mix(in srgb,var(--ground) 62%,transparent),transparent 8rem),linear-gradient(to bottom,color-mix(in srgb,var(--ground) 60%,transparent),transparent 9rem)}
 .stage>.wrap{display:grid;grid-template:auto 1fr auto/minmax(0,1fr) minmax(0,25rem);gap:2rem clamp(2rem,5vw,5rem);align-items:end;padding-block:5.5rem 3rem}
 .stage>.wrap>h1{font-size:clamp(1.25rem,1.1rem + .6vw,1.6rem);font-weight:600;letter-spacing:0}
 .stage>.wrap>h1{grid-area:1/1}#pick{grid-area:2/1}.menu{grid-area:1/2/3/3}
@@ -149,7 +149,7 @@ footer{margin-top:clamp(4rem,8vw,7rem);border-top:1px solid var(--line);padding-
 
 @media (max-width:62rem){
   .stage>.wrap{grid-template:none/minmax(0,1fr);gap:2rem;padding-top:5.75rem}.stage>.wrap>h1{min-height:max(30svh,11rem);max-width:17ch;text-wrap:balance}.stage>.wrap>h1,#pick,.menu{grid-area:auto}.stage .rail{grid-row:2}.split{grid-template-columns:minmax(0,1fr)}
-  .art{bottom:auto;height:min(78svh,44rem)}.art::after{background:linear-gradient(to top,var(--ground),color-mix(in srgb,var(--ground) 72%,transparent) 38%,transparent 72%),linear-gradient(to bottom,color-mix(in srgb,var(--ground) 60%,transparent),transparent 8rem)}
+  .art{bottom:auto;height:min(78svh,44rem)}.art::after{background:linear-gradient(to top,var(--ground),color-mix(in srgb,var(--ground) 82%,transparent) 42%,transparent 78%),linear-gradient(to bottom,color-mix(in srgb,var(--ground) 60%,transparent),transparent 8rem)}
   .stage.short>.wrap{padding-top:max(38svh,16rem)}
   .try .wrap{grid-template:none/minmax(0,1fr);gap:1.25rem}.play{grid-area:auto;position:static;height:auto;max-height:none}.screen{flex:none;aspect-ratio:4/3}.desk{max-width:none}
   /* Only the working keys, in two rows, so that they fit under the game */

@@ -339,28 +339,138 @@
       "id": "ghost-of-tsushima-directors-cut",
       "title": "Ghost of Tsushima Director's Cut",
       "platform": "Steam",
-      "gameVersion": "",
+      "gameVersion": "1053.9.1110.1020",
       "steam": "2215430",
       "video": "BWktKH0eW5I",
-      "version": "",
-      "status": "soon",
+      "version": "1.0",
+      "status": "beta",
       "updated": "2026-12-30",
       "summary": {
-        "en": "A trainer for the single-player story is in the works. It will be here as soon as it is ready.",
-        "mn": "Үндсэн түүхэнд зориулсан trainer хийгдэж байна. Бэлэн болмогц эндээс татна."
+        "en": "Unlimited health, resolve and arrows, stealth, stronger hits and more for the story. One small file, nothing to install.",
+        "mn": "Түүхийн горимд дуусдаггүй амь, resolve, сум, үл анзаарагдах горим, хүчтэй цохилт зэрэг. Нэг жижиг файл, суулгах шаардлагагүй."
       },
       "art": "field",
-      "file": "",
-      "size": 0,
-      "sha256": "",
-      "keys": [],
-      "notes": [
+      "file": "downloads/ghost-of-tsushima-directors-cut/GhostOfTsushimaTrainer-1.0.zip",
+      "size": 250396,
+      "sha256": "de092c5a87f2fc537e6d13379082af74e469162ced37f7c700d2ebb6cdc224cc",
+      "keys": [
         {
-          "en": "It is for the single-player story only. It will not work in Legends, the online mode.",
-          "mn": "Зөвхөн ганц тоглогчтой түүхэнд зориулагдана. Legends онлайн горимд ажиллахгүй."
+          "key": "1",
+          "name": "Unlimited Health",
+          "desc": {
+            "en": "Enemy hits take no health.",
+            "mn": "Дайсны цохилт амь хорогдуулахгүй."
+          }
+        },
+        {
+          "key": "2",
+          "name": "Unlimited Resolve",
+          "desc": {
+            "en": "Healing and special moves cost no resolve.",
+            "mn": "Эдгэрэх, тусгай мэх хийхэд resolve зарцуулахгүй."
+          }
+        },
+        {
+          "key": "3",
+          "name": "Unlimited Arrows and Darts",
+          "desc": {
+            "en": "Your quivers and darts stay full.",
+            "mn": "Сум, хорт сум үргэлж дүүрэн байна."
+          }
+        },
+        {
+          "key": "4",
+          "name": "Unlimited Ghost Weapons",
+          "desc": {
+            "en": "Kunai, bombs, wind chimes and the rest never run out.",
+            "mn": "Kunai, бөмбөг, хонх зэрэг ghost weapon дуусахгүй."
+          }
+        },
+        {
+          "key": "5",
+          "name": "Stealth Mode",
+          "desc": {
+            "en": "Enemies do not notice you.",
+            "mn": "Дайснууд чамайг анзаарахгүй."
+          }
+        },
+        {
+          "key": "6",
+          "name": "Super Damage",
+          "desc": {
+            "en": "Your hits do ten times the damage.",
+            "mn": "Чиний цохилт 10 дахин хүчтэй болно."
+          }
+        },
+        {
+          "key": "7",
+          "name": "Ghost Stance Always Ready",
+          "desc": {
+            "en": "Once you have learned Ghost Stance, you can use it at any time.",
+            "mn": "Ghost Stance-ийг сурсны дараа хүссэн үедээ ашиглана."
+          }
+        },
+        {
+          "key": "8",
+          "name": "Materials Are Not Used Up",
+          "desc": {
+            "en": "Upgrades and shops take no supplies or materials.",
+            "mn": "Сайжруулалт, дэлгүүрт supplies, материал хасагдахгүй."
+          }
+        },
+        {
+          "key": "9",
+          "name": "Add Supplies and Materials",
+          "desc": {
+            "en": "Each press adds 1,000 supplies and some of every material you have found.",
+            "mn": "Дарах бүрд 1000 supplies, мөн өмнө нь олсон материал бүрээс нэмнэ."
+          }
+        },
+        {
+          "key": "+",
+          "name": "Game Speed +",
+          "desc": {
+            "en": "Hold Ctrl + Alt as well. Speeds the game up, to 4 times at most.",
+            "mn": "Ctrl + Alt-тай хамт дарна. Тоглоомын хурдыг 4 дахин хүртэл нэмнэ."
+          }
+        },
+        {
+          "key": "-",
+          "name": "Game Speed −",
+          "desc": {
+            "en": "Hold Ctrl + Alt as well. Slows the game down, to a quarter speed at most.",
+            "mn": "Ctrl + Alt-тай хамт дарна. Тоглоомын хурдыг 4 дахин хүртэл удаашруулна."
+          }
         }
       ],
-      "changelog": [],
+      "notes": [
+        {
+          "en": "It is for the single-player story only. It pauses itself in Legends, the online mode.",
+          "mn": "Зөвхөн ганц тоглогчтой түүхэнд зориулагдана. Legends онлайн горимд өөрөө түр зогсоно."
+        },
+        {
+          "en": "Load your save first. The trainer turns on when you are in the game world.",
+          "mn": "Эхлээд хадгалсан тоглоомоо ачаална. Тоглоомын ертөнцөд орсны дараа trainer идэвхжинэ."
+        },
+        {
+          "en": "Supplies and materials you add stay in your save after you close the trainer.",
+          "mn": "Нэмсэн supplies, материал trainer-ийг хаасны дараа ч хадгалалтад үлдэнэ."
+        },
+        {
+          "en": "Made for version 1053.9.1110.1020 on Steam. After a game update, some cheats may show N/A.",
+          "mn": "Steam-ийн 1053.9.1110.1020 хувилбарт тохируулсан. Тоглоом шинэчлэгдвэл зарим мөр N/A болж магадгүй."
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0",
+          "date": "2026-12-30",
+          "text": {
+            "en": "First release.",
+            "mn": "Анхны хувилбар."
+          }
+        }
+      ],
       "accent": "#fdb235",
       "cover": "covers/ghost-of-tsushima-directors-cut-d8822c36.webp"
     }
