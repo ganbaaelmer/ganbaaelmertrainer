@@ -222,11 +222,11 @@
         "version": "1.0",
         "status": "beta",
         "file": "downloads/company-of-heroes-3-final-stand/FinalStand-Mongol-1.0.zip",
-        "size": 205293,
-        "sha256": "b4f46c04ded7c3af122413ea022d730520db64e8d3ec6e6c598085b7056a4744",
+        "size": 205262,
+        "sha256": "7db3ff8d1db6892445ab70465826134a37926c06437fca1d9accd3617fea430b",
         "about": {
-          "en": "All of Final Stand’s own text: menus, upgrades, objectives and tips. Text it shares with the main game, such as unit names, is still in English.",
-          "mn": "Final Stand-ийн өөрийн бүх текст: цэс, сайжруулалт, зорилго, зөвлөгөө. Үндсэн тоглоомтой хамтын текст, жишээ нь цэргийн нэр, одоохондоо англиараа."
+          "en": "All of Final Stand’s own text: menus, upgrades, objectives and tips. Some text it shares with the main game is still in English.",
+          "mn": "Final Stand-ийн өөрийн бүх текст: цэс, сайжруулалт, зорилго, зөвлөгөө. Үндсэн тоглоомтой хамтын зарим текст одоохондоо англиараа."
         },
         "how": {
           "en": "Keep the game’s language on English in Steam and start it as usual.",
