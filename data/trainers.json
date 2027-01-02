@@ -372,7 +372,7 @@
       "platform": "Steam",
       "gameVersion": "March 2025",
       "steam": "1971870",
-      "version": "1.0",
+      "version": "1.1",
       "status": "beta",
       "updated": "2027-01-02",
       "summary": {
@@ -380,9 +380,9 @@
         "mn": "Офлайн тулаанд дуусдаггүй амь, super болон Kameo meter, нэг цохилтоор унагах, Fatal Blow хүссэн үедээ хийх зэрэг. Нэг жижиг файл, суулгах шаардлагагүй."
       },
       "art": "ember",
-      "file": "downloads/mortal-kombat-1/MortalKombat1Trainer-1.0.zip",
-      "size": 248087,
-      "sha256": "c3edc5e1f11dbbc0b2f43508c3d0a86e4e331a4ca3f865ae37712a978b31e1a0",
+      "file": "downloads/mortal-kombat-1/MortalKombat1Trainer-1.1.zip",
+      "size": 248882,
+      "sha256": "49262981f8a12692e450a47261e374eb42e1f886bcacaeafec0f1ab69ac799c5",
       "keys": [
         {
           "key": "1",
@@ -404,8 +404,8 @@
           "key": "3",
           "name": "Unlimited Kameo Meter",
           "desc": {
-            "en": "Call your Kameo as often as you like.",
-            "mn": "Kameo туслагчаа хүссэнээрээ дуудна."
+            "en": "Call your Kameo as often as you like. Does nothing in a fight without a Kameo.",
+            "mn": "Kameo туслагчаа хүссэнээрээ дуудна. Kameo байхгүй тулаанд нөлөөгүй."
           }
         },
         {
@@ -428,8 +428,8 @@
           "key": "6",
           "name": "Unblockable Attacks",
           "desc": {
-            "en": "Your attacks go through a block.",
-            "mn": "Чиний цохилт хамгаалалтыг нэвтэлнэ."
+            "en": "Your attacks and your Kameo's go through a block.",
+            "mn": "Чиний болон Kameo-гийн чинь цохилт хамгаалалтыг нэвтэлнэ."
           }
         },
         {
@@ -452,8 +452,8 @@
           "key": "9",
           "name": "Easy Brutalities",
           "desc": {
-            "en": "Brutalities need fewer conditions.",
-            "mn": "Brutality хийх нөхцөл хялбар болно."
+            "en": "Brutalities need fewer conditions. Not in Story mode: the game has none there.",
+            "mn": "Brutality хийх нөхцөл хялбар болно. Story горимд тоглоомд өөрт нь Brutality байхгүй."
           }
         },
         {
@@ -500,6 +500,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "1.1",
+          "date": "2027-01-02",
+          "text": {
+            "en": "Unblockable Attacks also works for your Kameo's hits. The window says why a cheat has nothing to do in this fight. The log shows which cheats are working.",
+            "mn": "Unblockable Attacks Kameo-гийн цохилтод ч үйлчилнэ. Тухайн тулаанд ажиллах боломжгүй функцийн шалтгааныг цонхонд бичнэ. Аль функц ажиллаж байгааг log харуулна."
+          }
+        },
         {
           "version": "1.0",
           "date": "2027-01-02",
