@@ -518,7 +518,23 @@
         }
       ],
       "accent": "#fd8035",
-      "cover": "covers/mortal-kombat-1-19096934.webp"
+      "cover": "covers/mortal-kombat-1-19096934.webp",
+      "mongol": {
+        "version": "1.0",
+        "status": "beta",
+        "file": "downloads/mortal-kombat-1/MortalKombat1-Mongol-1.0.zip",
+        "size": 1626029,
+        "sha256": "818509e933f0a5a67805fff4beac195c68b26c140990c328767072f2aa5e9737",
+        "done": 99,
+        "about": {
+          "en": "Both stories, the talk before fights, menus, tutorials, Invasions and the names of moves, skins and gear. Voices stay English. The game’s font has no Ө and Ү, so they look like ø and v.",
+          "mn": "Түүхийн хоёр хэсэг, тулааны өмнөх яриа, цэс, сургалт, Invasions, мэх, хувцас, хэрэгслийн нэр. Дуу хоолой англиараа. Тоглоомын фонтод Ө, Ү байхгүй тул ø, v гэж гарна."
+        },
+        "how": {
+          "en": "Start the game as usual. It switches to Mongolian by itself; nothing to change in Steam.",
+          "mn": "Тоглоомоо ердийнхөөрөө нээ. Хэл нь өөрөө монгол болно, Steam дээр юу ч солихгүй."
+        }
+      }
     },
     {
       "id": "ghost-of-tsushima-directors-cut",
