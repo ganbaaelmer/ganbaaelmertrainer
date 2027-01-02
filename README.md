@@ -17,6 +17,8 @@ Trainers for single-player PC games. Static site on GitHub Pages, English by def
 └── tools/build.mjs        # node tools/build.mjs
 ```
 
+Order: the games stand on the site in the order of `data/trainers.json`; the first one is on the home page's stage. In `/admin/` rows are dragged or moved with the arrows, then **Нийтлэх**.
+
 Add a game: open `/admin/`, press **Trainer нэмэх**, drop in the picture and the file, then **Нийтлэх**.
 
 A game can also have a Mongolian language pack: the `mongol` part of its entry in `data/trainers.json` (**Монгол хэл** in the admin form). It adds a button and a section with steps to the game's page.

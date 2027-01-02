@@ -12,7 +12,7 @@ const el = (tag, props = {}, ...kids) => {
   n.append(...kids.filter((k) => k != null)); return n;
 };
 const KEY = 'site-token';
-let site, data, saved, current = -1, taken = {};             // taken: downloads per game from the counter
+let site, data, saved, current = -1, taken = {}, dragged = -1;   // taken: downloads per game from the counter; dragged: the row that is being moved
 const folds = new Set();              // sections of the form that are open
 const uploads = new Map();             // trainer object -> {name, bytes}
 const packs = new Map();               // trainer object -> {name, bytes}, the Mongolian language
@@ -69,8 +69,22 @@ const select = (label, value, options, set) => {
 };
 const status = () => { $('#publish').disabled = !dirty(); $('#state').textContent = dirty() ? 'Нийтлээгүй өөрчлөлт байна' : 'Бүх өөрчлөлт нийтлэгдсэн'; };
 
+/** Puts a game in another place. The order of the data is the order on the site. */
+function move(from, to, by) {
+  const last = data.trainers.length - 1; if (from < 0 || to < 0 || to > last || from === to) return;
+  const open = data.trainers[current]; data.trainers.splice(to, 0, ...data.trainers.splice(from, 1)); current = data.trainers.indexOf(open); draw();
+  if (by) { const row = $('#items').children[to]; (row.querySelector(`[data-by="${by}"]:enabled`) || row.querySelector('.move :enabled')).focus(); }   // the keyboard stays on the row that moved
+}
+const arrow = (t, i, by, label) => el('button', { type: 'button', 'data-by': String(by), disabled: i + by < 0 || i + by >= data.trainers.length, title: label, 'aria-label': `${t.title || 'Шинэ trainer'}: ${label.toLowerCase()}`, onclick: () => move(i, i + by, String(by)) }, by < 0 ? '↑' : '↓');
+const marks = (i) => { [...$('#items').children].forEach((li, k) => { li.classList.toggle('before', k === i && i < dragged); li.classList.toggle('after', k === i && i > dragged); }); };
+/** A row of the list: opens the game, and is dragged or sent up and down. */
+const row = (i) => ({
+  draggable: 'true', ondragstart: (e) => { dragged = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); e.currentTarget.classList.add('held'); },
+  ondragover: (e) => { if (dragged >= 0) { e.dataTransfer.dropEffect = 'move'; marks(i); } }, ondrop: () => { const from = dragged; dragged = -1; move(from, i); }, ondragend: () => { dragged = -1; draw(); },
+});
+
 function draw() {
-  $('#items').replaceChildren(...data.trainers.map((t, i) => el('li', {}, el('button', { type: 'button', 'aria-current': i === current ? 'true' : null, onclick: () => { current = i; folds.clear(); draw(); } }, el('img', { src: covers.get(t)?.url || look(t).poster, alt: '' }), el('span', {}, t.title || 'Шинэ trainer', el('small', {}, t.hidden ? 'Нуусан' : t.status === 'soon' ? T.mn.status.soon : `Хувилбар ${t.version || '?'}${taken[t.id] ? `, ${taken[t.id].trainer + taken[t.id].mongol} татсан` : ''}`))))));
+  $('#items').replaceChildren(...data.trainers.map((t, i) => el('li', row(i), el('button', { type: 'button', class: 'open', 'aria-current': i === current ? 'true' : null, onclick: () => { current = i; folds.clear(); draw(); } }, el('img', { src: covers.get(t)?.url || look(t).poster, alt: '', draggable: 'false' }), el('span', {}, t.title || 'Шинэ trainer', el('small', {}, t.hidden ? 'Нуусан' : t.status === 'soon' ? T.mn.status.soon : `Хувилбар ${t.version || '?'}${taken[t.id] ? `, ${taken[t.id].trainer + taken[t.id].mongol} татсан` : ''}`))), el('div', { class: 'move' }, arrow(t, i, -1, 'Дээш зөөх'), arrow(t, i, 1, 'Доош зөөх')))));
   $('#contact').value = data.contact || ''; const t = data.trainers[current]; $('#edit').replaceChildren(...(t ? form(t) : [el('p', {}, 'Trainer нэмж эхэлнэ үү.')])); status();
 }
 
@@ -141,7 +155,7 @@ function form(t) {
   ];
 }
 $('#contact').addEventListener('input', (e) => { data.contact = e.target.value.trim(); status(); });
-$('#add').addEventListener('click', () => { data.trainers.push({ id: '', title: '', platform: 'Steam', gameVersion: '', version: '1.0', status: 'beta', updated: today(), summary: { en: '', mn: '' }, art: Object.keys(ART)[data.trainers.length % Object.keys(ART).length], file: '', size: 0, sha256: '', keys: [], notes: [], changelog: [] }); current = data.trainers.length - 1; folds.clear(); folds.add('info').add('keys'); draw(); $('#edit input').focus(); });
+$('#add').addEventListener('click', () => { data.trainers.unshift({ id: '', title: '', platform: 'Steam', gameVersion: '', version: '1.0', status: 'beta', updated: today(), summary: { en: '', mn: '' }, art: Object.keys(ART)[data.trainers.length % Object.keys(ART).length], file: '', size: 0, sha256: '', keys: [], notes: [], changelog: [] }); current = 0; folds.clear(); folds.add('info').add('keys'); draw(); $('#edit input').focus(); });
 
 $('#publish').addEventListener('click', async () => {
   const bad = validate(data.trainers); if (data.contact && !/^(https:\/\/|mailto:)\S+$/.test(data.contact)) bad.push('Холбоо барих линк https:// эсвэл mailto: гэж эхлэх ёстой.'); if (bad.length) { folds.add('info').add('keys'); draw(); say(bad.join('\n'), 'bad'); return scrollTo(0, 0); }

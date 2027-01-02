@@ -12,6 +12,8 @@ from playwright.sync_api import Page, Route, expect, sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 HOST = "https://ganbaaelmertrainer.online"
 TRAINERS: list[dict] = json.loads((ROOT / "data/trainers.json").read_text("utf-8"))["trainers"]
+FULL: dict = next(t for t in TRAINERS if t.get("mongol") and t.get("video") and not t.get("hidden"))   # a game with everything, wherever the owner has put it
+ORDER = [FULL, *(t for t in TRAINERS if t is not FULL)]
 CHROME = os.environ.get("CHROME") or shutil.which("google-chrome") or shutil.which("chrome")
 
 
@@ -36,7 +38,7 @@ def many(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
     root = tmp_path_factory.mktemp("many") / "site"
     shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns(".git", "tests"))
     names = [("Neon Harbor", "Epic Games", "city"), ("Orbit Nine", "Steam", "orbit"), ("Whiteout", "GOG", "frost"), ("Ashfall", "Steam", "ember"), ("Өвлийн зам", "Steam", "forest")]
-    games = [TRAINERS[0]] + [TRAINERS[0] | {"id": f"g{i}", "title": n, "platform": p, "art": a, "updated": f"2026-01-0{i + 1}"} for i, (n, p, a) in enumerate(names)]
+    games = [FULL] + [FULL | {"id": f"g{i}", "title": n, "platform": p, "art": a, "updated": f"2026-01-0{i + 1}"} for i, (n, p, a) in enumerate(names)]
     (root / "data/trainers.json").write_text(json.dumps({"contact": "", "trainers": games}), "utf-8")
     subprocess.run(["node", root / "tools/build.mjs"], check=True, capture_output=True)
     srv, url = serve(root)
@@ -107,26 +109,35 @@ def test_seo_and_links() -> None:
 def test_home(page: Page, many: str) -> None:
     page.goto(many); assert page.evaluate("document.documentElement.lang") == "en"
     page.keyboard.press("Numpad1"); expect(page.locator('#menu [data-key="1"]')).to_have_attribute("aria-pressed", "true")
-    page.keyboard.press("ArrowRight"); expect(page.locator("#pick h2")).to_have_text("Өвлийн зам")
-    assert page.evaluate("document.documentElement.className") == "g-g4"
+    page.keyboard.press("ArrowRight"); expect(page.locator("#pick h2")).to_have_text("Neon Harbor")
+    assert page.evaluate("document.documentElement.className") == "g-g0"
     page.click("#pick [data-film]"); expect(page.locator("#film iframe")).to_have_count(1); page.click("#film button"); expect(page.locator("#film iframe")).to_have_count(0)
     page.fill("#find", "orbit"); expect(page.locator("#list .game:visible")).to_have_count(1)
     page.fill("#find", ""); page.click('[data-store="GOG"]'); expect(page.locator("#list .game:visible")).to_have_text([re.compile("Whiteout")])
     page.fill("#find", "nothing"); expect(page.locator("#none")).to_be_visible()
 
 
+def test_order(page: Page, many: str, site: str) -> None:
+    """The order of the data is the order of the site; a visitor can still sort by date or by name."""
+    page.goto(f"{site}/mn/"); want = [t["id"] for t in TRAINERS if not t.get("hidden")]; assert page.locator("#rail button").evaluate_all("b => b.map((x) => x.dataset.id)") == want[:12]
+    names = lambda: page.locator("#list .game h3").all_inner_texts()  # noqa: E731
+    page.goto(many); own = names(); assert own == [FULL["title"], "Neon Harbor", "Orbit Nine", "Whiteout", "Ashfall", "Өвлийн зам"]
+    page.click("[data-sort=new]"); assert names() == [FULL["title"], "Өвлийн зам", "Ashfall", "Whiteout", "Orbit Nine", "Neon Harbor"]
+    page.click("[data-sort=az]"); assert names() == [FULL["title"], "Ashfall", "Neon Harbor", "Orbit Nine", "Whiteout", "Өвлийн зам"]; page.click("[data-sort=own]"); assert names() == own
+
+
 @pytest.mark.parametrize("width", [360, 390, 768, 1366, 1920])
 def test_no_sideways_scroll(page: Page, many: str, width: int) -> None:
     page.set_viewport_size({"width": width, "height": 800})
-    for path in ("/", "/mn/", f"/trainers/{TRAINERS[0]['id']}/", "/admin/", "/404.html"):
+    for path in ("/", "/mn/", f"/trainers/{FULL['id']}/", "/admin/", "/404.html"):
         page.goto(many + path); assert page.evaluate("document.documentElement.scrollWidth") <= width, path
 
 
 def test_coming_soon(page: Page, site: str) -> None:
-    """A game without a trainer yet: last in the list, marked, nothing to download, and its text stays in the left column."""
+    """A game without a trainer yet: marked, nothing to download, and its text stays in the left column."""
     soon = [t for t in TRAINERS if t["status"] == "soon"]
     if not soon: pytest.skip("no upcoming game")
-    t = soon[0]; page.goto(f"{site}/"); last = page.locator("#list .game").last; expect(last).to_contain_text(t["title"]); expect(last).to_contain_text("Coming soon"); expect(last).not_to_contain_text("cheats")
+    t = soon[0]; page.goto(f"{site}/"); last = page.locator("#list .game", has_text=t["title"]); expect(last).to_contain_text(t["title"]); expect(last).to_contain_text("Coming soon"); expect(last).not_to_contain_text("cheats")
     page.locator(f"#rail [data-id='{t['id']}']").click(); expect(page.locator("#pick h2")).to_have_text(t["title"]); expect(page.locator("#pick [download]")).to_have_count(0); expect(page.locator("#menu")).to_be_hidden()
     box = page.locator("#pick").bounding_box(); head = page.locator(".stage h1").bounding_box(); assert box and head and abs(box["x"] - head["x"]) < 2 and head["y"] < box["y"]
     page.goto(f"{site}/trainers/{t['id']}/"); expect(page.locator(".state")).to_have_text("Coming soon"); expect(page.locator("[download]")).to_have_count(0); expect(page.locator(".specs")).to_have_count(0); assert "undefined" not in page.content()
@@ -168,10 +179,10 @@ def test_mongolian(page: Page, site: str) -> None:
 
 def test_download_counts(page: Page, many: str, site: str) -> None:
     """Numbers come from the counter; without it, or at zero, nothing is said."""
-    first = TRAINERS[0]["id"]; page.goto(f"{site}/"); page.wait_for_timeout(300); expect(page.locator("[data-taken]:visible")).to_have_count(0)
+    first = FULL["id"]; page.goto(f"{site}/"); page.wait_for_timeout(300); expect(page.locator("[data-taken]:visible")).to_have_count(0)
     page.route("**/api/downloads", lambda r: r.fulfill(json={first: {"trainer": 1234, "mongol": 5}, "g2": {"trainer": 2000, "mongol": 0}, "g3": {"trainer": 0, "mongol": 0}}))
     page.goto(f"{many}/"); expect(page.locator("#pick [data-taken]")).to_have_text("1,234 downloads"); expect(page.locator(".total")).to_have_text("Downloaded 3,239 times so far"); expect(page.locator("#list [data-taken]:visible")).to_have_count(2)
-    page.click("[data-sort=top]"); expect(page.locator("#list .game").nth(0)).to_contain_text("Whiteout"); expect(page.locator("#list .game").nth(1)).to_contain_text(TRAINERS[0]["title"])
+    page.click("[data-sort=top]"); expect(page.locator("#list .game").nth(0)).to_contain_text("Whiteout"); expect(page.locator("#list .game").nth(1)).to_contain_text(FULL["title"])
     page.locator("#rail button").nth(1).click(); expect(page.locator("#pick [data-taken]")).to_be_hidden()
     page.goto(f"{site}/mn/trainers/{first}/"); expect(page.locator(".pick [data-taken]")).to_have_text("1,234 удаа татсан"); expect(page.locator("#mongol [data-taken]")).to_have_text("5 удаа татсан")
 
@@ -179,7 +190,7 @@ def test_download_counts(page: Page, many: str, site: str) -> None:
 def test_game_page_actions(page: Page, site: str) -> None:
     """Help after a click on Download, a link to pass on, and a trailer that only calls YouTube when it is asked for."""
     asked: list[str] = []; page.on("request", lambda r: asked.append(r.url) if "youtube" in r.url else None); page.route("**/*youtube*/**", lambda r: r.fulfill(body="")); page.context.grant_permissions(["clipboard-read", "clipboard-write"])
-    t = TRAINERS[0]; page.goto(f"{site}/trainers/{t['id']}/"); expect(page.locator(".after:visible")).to_have_count(0)
+    t = FULL; page.goto(f"{site}/trainers/{t['id']}/"); expect(page.locator(".after:visible")).to_have_count(0)
     with page.expect_download(): page.locator(".pick a[download]").click()
     expect(page.locator(".pick .after")).to_be_visible(); expect(page.locator("#mongol .after")).to_be_hidden()
     page.click("#share"); expect(page.locator("#share")).to_have_text("Link copied"); assert page.evaluate("navigator.clipboard.readText()") == f"{HOST}/trainers/{t['id']}/"
@@ -187,14 +198,14 @@ def test_game_page_actions(page: Page, site: str) -> None:
 
 
 def test_old_links(page: Page, site: str) -> None:
-    page.goto(f"{site}/trainer/?id={TRAINERS[0]['id']}"); page.wait_for_url(f"**/trainers/{TRAINERS[0]['id']}/")
+    page.goto(f"{site}/trainer/?id={FULL['id']}"); page.wait_for_url(f"**/trainers/{FULL['id']}/")
 
 
 class FakeGitHub:
     """Just enough of the Git Data API, in memory."""
 
     def __init__(self) -> None:
-        self.blobs: dict[str, bytes] = {}; files = {"data/trainers.json": (ROOT / "data/trainers.json").read_bytes(), "keep.txt": b"keep", TRAINERS[0]["file"]: b"old"}
+        self.blobs: dict[str, bytes] = {}; files = {"data/trainers.json": json.dumps({"contact": "", "trainers": ORDER}).encode(), "keep.txt": b"keep", FULL["file"]: b"old"}
         self.trees = {"t0": {k: self.put(v) for k, v in files.items()}}; self.commits = {"c0": "t0"}; self.head = "c0"
 
     def put(self, data: bytes) -> str:
@@ -251,13 +262,13 @@ def test_admin_code(page: Page, site: str) -> None:
 def test_admin(page: Page, site: str) -> None:
     gh = FakeGitHub(); page.route("https://api.github.com/**", gh); page.goto(f"{site}/admin/")
     sign_in(page)
-    done = page.locator("#msg.ok"); first = TRAINERS[0]["id"]
+    done = page.locator("#msg.ok"); first = FULL["id"]
     def publish() -> None: page.click("#publish"); expect(done).to_be_visible(); expect(page.locator("#state")).to_have_text("Бүх өөрчлөлт нийтлэгдсэн")
 
     page.locator('.grid label:has-text("Trainer-ийн хувилбар") input').fill("9.9")
     page.set_input_files('input[accept=".zip,.exe"]', {"name": "Шинэ Trainer 9.9.zip", "mimeType": "application/zip", "buffer": b"PK" + b"x" * 5000}); expect(page.locator(".drop >> text=Нийтлэхэд бэлэн")).to_be_visible(); publish()
     t = gh.data()[0]; assert t["version"] == "9.9" and gh.read(t["file"])[:2] == b"PK" and t["sha256"] == hashlib.sha256(gh.read(t["file"])).hexdigest()
-    assert TRAINERS[0]["file"] not in gh.files and "keep.txt" in gh.files and b"Trainer 9.9" in gh.read(f"trainers/{first}/index.html")
+    assert FULL["file"] not in gh.files and "keep.txt" in gh.files and b"Trainer 9.9" in gh.read(f"trainers/{first}/index.html")
 
     page.locator("summary", has_text="Монгол хэл").click(); page.set_input_files('input[accept=".exe,.zip"]', {"name": "Mongol 2.0.zip", "mimeType": "application/zip", "buffer": b"PK" + b"y" * 300}); page.locator('.fold[open] label:has-text("Хувилбар") input').fill("2.0"); publish()
     m = gh.data()[0]["mongol"]; assert m["version"] == "2.0" and m["file"].endswith("/Mongol-2.0.zip") and m["sha256"] == hashlib.sha256(gh.read(m["file"])).hexdigest() and gh.data()[0]["file"] == t["file"] and m["file"].encode() in gh.read(f"mn/trainers/{first}/index.html")
@@ -269,9 +280,24 @@ def test_admin(page: Page, site: str) -> None:
     html = gh.read("trainers/test-game-2/index.html").decode(); assert "<img src=x" not in html and "&lt;img src=x" in html and "mn/trainers/test-game-2/index.html" in gh.files
 
     page.set_input_files('input[accept="image/*"]', str(ROOT / "assets/art/city.webp")); expect(page.locator("text=Товчны өнгө")).to_be_visible(); publish()
-    cover = gh.data()[-1]["cover"]; assert gh.read(cover)[8:12] == b"WEBP" and cover.replace(".webp", "-p.webp") in gh.files and gh.read(cover.replace(".webp", "-s.jpg"))[:2] == b"\xff\xd8"
+    cover = gh.data()[0]["cover"]; assert gh.read(cover)[8:12] == b"WEBP" and cover.replace(".webp", "-p.webp") in gh.files and gh.read(cover.replace(".webp", "-s.jpg"))[:2] == b"\xff\xd8"
     page.click("text=Trainer устгах"); publish(); assert [k for k in gh.files if "test-game-2" in k] == [] and len(gh.data()) == len(TRAINERS)
 
     gh.files["data/trainers.json"] = gh.put(gh.read("data/trainers.json") + b"\n"); page.locator('.grid label:has-text("Trainer-ийн хувилбар") input').fill("10"); page.click("#publish")
     expect(page.locator("#msg.bad")).to_contain_text("өөр газраас өөрчлөгдсөн")
     page.click("#out"); expect(page.locator("#unlock")).to_be_visible(); assert page.evaluate("sessionStorage.length") == 0
+
+
+def test_admin_order(page: Page, site: str) -> None:
+    """Games are moved with the arrows and by dragging; nothing changes on the site before it is published."""
+    page.set_viewport_size({"width": 1366, "height": 1400})   # the whole list on the screen: no scrolling in the middle of a drag
+    gh = FakeGitHub(); page.route("https://api.github.com/**", gh); page.goto(f"{site}/admin/"); sign_in(page)
+    rows = page.locator("#items > li"); ids = [t["id"] for t in ORDER]; titles = [t["title"] for t in ORDER]; n = len(ids)
+    shown = lambda: [x.split("\n")[0] for x in page.locator("#items .open span").all_inner_texts()]  # noqa: E731
+    assert shown() == titles and page.locator("#publish").is_disabled(); expect(rows.first.locator('[data-by="-1"]')).to_be_disabled(); expect(rows.last.locator('[data-by="1"]')).to_be_disabled()
+    rows.last.locator('[data-by="-1"]').click(); assert shown() == [*titles[:-2], titles[-1], titles[-2]]; expect(page.locator("#items [aria-current]")).to_contain_text(titles[0])      # the open game stays open
+    page.keyboard.press("Enter"); assert shown().index(titles[-1]) == n - 3, "the keyboard stays on the row that was moved"
+    page.locator("#items [aria-current]").drag_to(rows.nth(n - 1)); want = [x for x in shown()]; assert want[-1] == titles[0]; expect(page.locator("#edit input").first).to_have_value(titles[0])
+    assert [t["id"] for t in gh.data()] == ids; page.click("#publish"); expect(page.locator("#msg.ok")).to_be_visible()
+    assert [t["title"] for t in gh.data()] == want and {json.dumps(t, sort_keys=True) for t in gh.data()} == {json.dumps(t, sort_keys=True) for t in ORDER}, "only the order changes"
+    assert re.findall(r'data-id="([^"]+)"', gh.read("index.html").decode()) == [t["id"] for t in gh.data() if not t.get("hidden")]

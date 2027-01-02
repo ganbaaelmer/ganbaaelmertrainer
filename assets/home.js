@@ -1,11 +1,11 @@
 import { look } from './art.js';
 import { counts, showCounts } from './counts.js';
-import { filmUrl, menu, newest, pageOf, pick, theme } from './render.js';
+import { filmUrl, menu, pageOf, pick, shown, theme } from './render.js';
 import { L, calm, lang } from './site.js';
 const $ = (s) => document.querySelector(s);
 const rail = $('#rail'); const tiles = rail ? [...rail.children] : [];
 let games = null, now = tiles[0]?.dataset.id;
-const load = () => (games ??= fetch('/data/trainers.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => newest(d.trainers)).catch((e) => { games = null; throw e; }));
+const load = () => (games ??= fetch('/data/trainers.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => shown(d.trainers)).catch((e) => { games = null; throw e; }));
 
 /* The cheat menu: click a row or press the real numpad key. */
 const flip = (b) => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.lastElementChild.textContent = on ? 'ON' : 'OFF'; $('.say').textContent = b.dataset.desc; wave(b); };
@@ -72,9 +72,9 @@ addEventListener('gamepadconnected', (e) => { if (pad === null) { pad = e.gamepa
 /* Search, store filter and order work on the cards that are already on the page. */
 let numbers = {}; const taken = (c) => numbers[c.querySelector('[data-taken]')?.dataset.taken]?.trainer || 0;
 counts().then((c) => { numbers = c; const b = $('[data-sort=top]'); if (b) b.hidden = !Object.keys(c).length; }); showCounts();
-const list = $('#list'), cards = [...list.querySelectorAll('.game')], slots = [...list.querySelectorAll('.slot')]; const f = { q: '', store: '', sort: 'new' };
+const list = $('#list'), cards = [...list.querySelectorAll('.game')], slots = [...list.querySelectorAll('.slot')]; const f = { q: '', store: '', sort: 'own' };
 const draw = () => {
-  const order = f.sort === 'az' ? [...cards].sort((a, b) => a.dataset.title.localeCompare(b.dataset.title)) : f.sort === 'top' ? [...cards].sort((a, b) => taken(b) - taken(a)) : cards; let n = 0;
+  const by = { az: (a, b) => a.dataset.title.localeCompare(b.dataset.title), top: (a, b) => taken(b) - taken(a), new: (a, b) => b.dataset.date.localeCompare(a.dataset.date) }[f.sort], order = by ? [...cards].sort(by) : cards; let n = 0;
   for (const c of order) { const on = c.dataset.title.includes(f.q) && (!f.store || c.dataset.store === f.store); c.hidden = !on; n += on; list.append(c); }
   for (const s of slots) { s.hidden = !!(f.q || f.store); list.append(s); } $('#none').hidden = n > 0;
 };

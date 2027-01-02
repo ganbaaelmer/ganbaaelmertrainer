@@ -16,7 +16,7 @@ export const T = {
     updated: { today: 'Updated today', yesterday: 'Updated yesterday', days: (n) => `Updated ${n} days ago`, on: (d) => `Updated ${d}` },
     taken: (n, k) => `${n} ${k === 1 ? 'download' : 'downloads'}`, takenAll: (n, k) => `Downloaded ${n} ${k === 1 ? 'time' : 'times'} so far`, popular: 'Most downloaded', share: 'Copy link', shareTo: 'Send to a friend', shared: 'Link copied',
     after: 'Your download is starting. Unzip it and open the .exe file. If Windows warns you, compare the SHA-256 first, then choose More info and Run anyway.',
-    games: 'Games', find: 'Search for a game', all: 'All', newest: 'Newest', az: 'A to Z', none: 'No trainer by that name yet. Try another word.',
+    games: 'Games', find: 'Search for a game', all: 'All', chosenOrder: 'Featured', newest: 'Newest', az: 'A to Z', none: 'No trainer by that name yet. Try another word.',
     next: 'Next game', nextText: 'More trainers are on the way.', ask: 'Request a game', empty: 'The first trainer is coming soon',
     what: 'What is a trainer?', whatText: 'A trainer is a small Windows program that runs next to your game. It can stop your health from dropping, keep your ammo full or slow down time. Press a key to turn a cheat on and press it again to turn it off. Your game files are never changed.',
     play: {
@@ -53,7 +53,7 @@ export const T = {
     updated: { today: 'Өнөөдөр шинэчилсэн', yesterday: 'Өчигдөр шинэчилсэн', days: (n) => `${n} хоногийн өмнө шинэчилсэн`, on: (d) => `Шинэчилсэн: ${d}` },
     taken: (n) => `${n} удаа татсан`, takenAll: (n) => `Нийт ${n} удаа татсан`, popular: 'Их татсан', share: 'Линк хуулах', shareTo: 'Найздаа илгээх', shared: 'Линк хуулагдлаа',
     after: 'Татаж эхэллээ. Задлаад exe файлыг нээнэ. Windows анхааруулбал эхлээд SHA-256-г нь тулгаад, More info, дараа нь Run anyway дарна.',
-    games: 'Тоглоомууд', find: 'Тоглоомын нэрээр хайх', all: 'Бүгд', newest: 'Шинэ нь эхэндээ', az: 'Нэрээр', none: 'Ийм нэртэй trainer алга. Өөр үгээр хайгаад үзээрэй.',
+    games: 'Тоглоомууд', find: 'Тоглоомын нэрээр хайх', all: 'Бүгд', chosenOrder: 'Онцлох', newest: 'Шинэ', az: 'Нэрээр', none: 'Ийм нэртэй trainer алга. Өөр үгээр хайгаад үзээрэй.',
     next: 'Дараагийн тоглоом', nextText: 'Удахгүй нэмэгдэнэ.', ask: 'Тоглоом санал болгох', empty: 'Эхний trainer удахгүй нэмэгдэнэ',
     what: 'Trainer гэж юу вэ?', whatText: 'Trainer бол тоглоомтой чинь зэрэг ажилладаг жижигхэн Windows программ. Амь багасахгүй, сум дуусахгүй, цаг удаан урсдаг болгож чадна. Товч дарахад асаж, дахин дарахад унтарна. Тоглоомын файлд огт хүрдэггүй.',
     play: {

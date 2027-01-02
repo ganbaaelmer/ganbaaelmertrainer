@@ -2,6 +2,152 @@
   "contact": "",
   "trainers": [
     {
+      "id": "mortal-kombat-1",
+      "title": "Mortal Kombat 1: Khaos Reigns",
+      "platform": "Steam",
+      "gameVersion": "March 2025",
+      "steam": "1971870",
+      "version": "1.0",
+      "status": "beta",
+      "updated": "2027-01-02",
+      "summary": {
+        "en": "Unlimited health, super and Kameo meters, one-hit KO, Fatal Blow at any time and more for offline fights. One small file, nothing to install.",
+        "mn": "Офлайн тулаанд дуусдаггүй амь, super болон Kameo meter, нэг цохилтоор унагах, Fatal Blow хүссэн үедээ хийх зэрэг. Нэг жижиг файл, суулгах шаардлагагүй."
+      },
+      "art": "ember",
+      "file": "downloads/mortal-kombat-1/MortalKombat1Trainer-1.0.zip",
+      "size": 248087,
+      "sha256": "c3edc5e1f11dbbc0b2f43508c3d0a86e4e331a4ca3f865ae37712a978b31e1a0",
+      "keys": [
+        {
+          "key": "1",
+          "name": "Unlimited Health",
+          "desc": {
+            "en": "Your health stays full, and no single blow can knock you out.",
+            "mn": "Амь дүүрэн хэвээр байна. Нэг хүчтэй цохилт ч унагаж чадахгүй."
+          }
+        },
+        {
+          "key": "2",
+          "name": "Unlimited Super Meter",
+          "desc": {
+            "en": "Enhanced moves and breakers are always ready.",
+            "mn": "Хүчитгэсэн мэх, breaker үргэлж бэлэн."
+          }
+        },
+        {
+          "key": "3",
+          "name": "Unlimited Kameo Meter",
+          "desc": {
+            "en": "Call your Kameo as often as you like.",
+            "mn": "Kameo туслагчаа хүссэнээрээ дуудна."
+          }
+        },
+        {
+          "key": "4",
+          "name": "Fatal Blow Always Ready",
+          "desc": {
+            "en": "At any health, as many times as you want.",
+            "mn": "Амь хэд байхаас үл хамааран, хэдэн ч удаа хийнэ."
+          }
+        },
+        {
+          "key": "5",
+          "name": "One-Hit KO",
+          "desc": {
+            "en": "The opponent is always one hit away from defeat.",
+            "mn": "Өрсөлдөгч нэг цохилтоор унана."
+          }
+        },
+        {
+          "key": "6",
+          "name": "Unblockable Attacks",
+          "desc": {
+            "en": "Your attacks go through a block.",
+            "mn": "Чиний цохилт хамгаалалтыг нэвтэлнэ."
+          }
+        },
+        {
+          "key": "7",
+          "name": "Opponent Cannot Attack",
+          "desc": {
+            "en": "No strikes, special moves, throws or Kameos from the other side.",
+            "mn": "Өрсөлдөгч цохихгүй, тусгай мэх, шидэлт, Kameo ашиглахгүй."
+          }
+        },
+        {
+          "key": "8",
+          "name": "Freeze Round Timer",
+          "desc": {
+            "en": "The round never ends because of time.",
+            "mn": "Раунд цаг дууссанаас болж төгсөхгүй."
+          }
+        },
+        {
+          "key": "9",
+          "name": "Easy Brutalities",
+          "desc": {
+            "en": "Brutalities need fewer conditions.",
+            "mn": "Brutality хийх нөхцөл хялбар болно."
+          }
+        },
+        {
+          "key": "0",
+          "name": "Your Side",
+          "desc": {
+            "en": "Auto finds your fighter by itself. Choose Left or Right if it picks the wrong one.",
+            "mn": "Auto нь чиний баатрыг өөрөө олно. Буруу сонговол Left эсвэл Right болгоно."
+          }
+        },
+        {
+          "key": "+",
+          "name": "Game Speed +",
+          "desc": {
+            "en": "Hold Ctrl + Alt as well. Speeds the game up, to 2 times at most.",
+            "mn": "Ctrl + Alt-тай хамт дарна. Тоглоомын хурдыг 2 дахин хүртэл нэмнэ."
+          }
+        },
+        {
+          "key": "-",
+          "name": "Game Speed −",
+          "desc": {
+            "en": "Hold Ctrl + Alt as well. Slows the game down, to a quarter speed at most.",
+            "mn": "Ctrl + Alt-тай хамт дарна. Тоглоомын хурдыг 4 дахин хүртэл удаашруулна."
+          }
+        }
+      ],
+      "notes": [
+        {
+          "en": "For offline fights only: story, Invasions, towers, practice and local versus. It pauses itself in every online mode.",
+          "mn": "Зөвхөн офлайн тулаанд: story, Invasions, towers, practice, нэг компьютер дээрх versus. Онлайн горим бүрд өөрөө түр зогсоно."
+        },
+        {
+          "en": "Start a fight first. The trainer turns on when the fighters are on the screen.",
+          "mn": "Эхлээд тулаанаа эхлүүлнэ. Баатрууд дэлгэц дээр гарахад trainer идэвхжинэ."
+        },
+        {
+          "en": "This version is new and is still being tested in the game. Some cheats may need a fix.",
+          "mn": "Энэ хувилбар шинэ, тоглоом дээр туршиж байгаа. Зарим функц засвар шаардаж магадгүй."
+        },
+        {
+          "en": "Made for the last Steam version, from March 2025. After a game update, some cheats may show N/A.",
+          "mn": "Steam-ийн хамгийн сүүлийн, 2025 оны 3-р сарын хувилбарт тохируулсан. Тоглоом шинэчлэгдвэл зарим мөр N/A болж магадгүй."
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0",
+          "date": "2027-01-02",
+          "text": {
+            "en": "First release.",
+            "mn": "Анхны хувилбар."
+          }
+        }
+      ],
+      "accent": "#fdb235",
+      "cover": "covers/mortal-kombat-1-b01e788f.webp"
+    },
+    {
       "id": "007-first-light",
       "title": "007 First Light",
       "platform": "Steam",
@@ -520,152 +666,6 @@
       ],
       "accent": "#fdb235",
       "cover": "covers/ghost-of-tsushima-directors-cut-d8822c36.webp"
-    },
-    {
-      "id": "mortal-kombat-1",
-      "title": "Mortal Kombat 1: Khaos Reigns",
-      "platform": "Steam",
-      "gameVersion": "March 2025",
-      "steam": "1971870",
-      "version": "1.0",
-      "status": "beta",
-      "updated": "2027-01-02",
-      "summary": {
-        "en": "Unlimited health, super and Kameo meters, one-hit KO, Fatal Blow at any time and more for offline fights. One small file, nothing to install.",
-        "mn": "Офлайн тулаанд дуусдаггүй амь, super болон Kameo meter, нэг цохилтоор унагах, Fatal Blow хүссэн үедээ хийх зэрэг. Нэг жижиг файл, суулгах шаардлагагүй."
-      },
-      "art": "ember",
-      "file": "downloads/mortal-kombat-1/MortalKombat1Trainer-1.0.zip",
-      "size": 248087,
-      "sha256": "c3edc5e1f11dbbc0b2f43508c3d0a86e4e331a4ca3f865ae37712a978b31e1a0",
-      "keys": [
-        {
-          "key": "1",
-          "name": "Unlimited Health",
-          "desc": {
-            "en": "Your health stays full, and no single blow can knock you out.",
-            "mn": "Амь дүүрэн хэвээр байна. Нэг хүчтэй цохилт ч унагаж чадахгүй."
-          }
-        },
-        {
-          "key": "2",
-          "name": "Unlimited Super Meter",
-          "desc": {
-            "en": "Enhanced moves and breakers are always ready.",
-            "mn": "Хүчитгэсэн мэх, breaker үргэлж бэлэн."
-          }
-        },
-        {
-          "key": "3",
-          "name": "Unlimited Kameo Meter",
-          "desc": {
-            "en": "Call your Kameo as often as you like.",
-            "mn": "Kameo туслагчаа хүссэнээрээ дуудна."
-          }
-        },
-        {
-          "key": "4",
-          "name": "Fatal Blow Always Ready",
-          "desc": {
-            "en": "At any health, as many times as you want.",
-            "mn": "Амь хэд байхаас үл хамааран, хэдэн ч удаа хийнэ."
-          }
-        },
-        {
-          "key": "5",
-          "name": "One-Hit KO",
-          "desc": {
-            "en": "The opponent is always one hit away from defeat.",
-            "mn": "Өрсөлдөгч нэг цохилтоор унана."
-          }
-        },
-        {
-          "key": "6",
-          "name": "Unblockable Attacks",
-          "desc": {
-            "en": "Your attacks go through a block.",
-            "mn": "Чиний цохилт хамгаалалтыг нэвтэлнэ."
-          }
-        },
-        {
-          "key": "7",
-          "name": "Opponent Cannot Attack",
-          "desc": {
-            "en": "No strikes, special moves, throws or Kameos from the other side.",
-            "mn": "Өрсөлдөгч цохихгүй, тусгай мэх, шидэлт, Kameo ашиглахгүй."
-          }
-        },
-        {
-          "key": "8",
-          "name": "Freeze Round Timer",
-          "desc": {
-            "en": "The round never ends because of time.",
-            "mn": "Раунд цаг дууссанаас болж төгсөхгүй."
-          }
-        },
-        {
-          "key": "9",
-          "name": "Easy Brutalities",
-          "desc": {
-            "en": "Brutalities need fewer conditions.",
-            "mn": "Brutality хийх нөхцөл хялбар болно."
-          }
-        },
-        {
-          "key": "0",
-          "name": "Your Side",
-          "desc": {
-            "en": "Auto finds your fighter by itself. Choose Left or Right if it picks the wrong one.",
-            "mn": "Auto нь чиний баатрыг өөрөө олно. Буруу сонговол Left эсвэл Right болгоно."
-          }
-        },
-        {
-          "key": "+",
-          "name": "Game Speed +",
-          "desc": {
-            "en": "Hold Ctrl + Alt as well. Speeds the game up, to 2 times at most.",
-            "mn": "Ctrl + Alt-тай хамт дарна. Тоглоомын хурдыг 2 дахин хүртэл нэмнэ."
-          }
-        },
-        {
-          "key": "-",
-          "name": "Game Speed −",
-          "desc": {
-            "en": "Hold Ctrl + Alt as well. Slows the game down, to a quarter speed at most.",
-            "mn": "Ctrl + Alt-тай хамт дарна. Тоглоомын хурдыг 4 дахин хүртэл удаашруулна."
-          }
-        }
-      ],
-      "notes": [
-        {
-          "en": "For offline fights only: story, Invasions, towers, practice and local versus. It pauses itself in every online mode.",
-          "mn": "Зөвхөн офлайн тулаанд: story, Invasions, towers, practice, нэг компьютер дээрх versus. Онлайн горим бүрд өөрөө түр зогсоно."
-        },
-        {
-          "en": "Start a fight first. The trainer turns on when the fighters are on the screen.",
-          "mn": "Эхлээд тулаанаа эхлүүлнэ. Баатрууд дэлгэц дээр гарахад trainer идэвхжинэ."
-        },
-        {
-          "en": "This version is new and is still being tested in the game. Some cheats may need a fix.",
-          "mn": "Энэ хувилбар шинэ, тоглоом дээр туршиж байгаа. Зарим функц засвар шаардаж магадгүй."
-        },
-        {
-          "en": "Made for the last Steam version, from March 2025. After a game update, some cheats may show N/A.",
-          "mn": "Steam-ийн хамгийн сүүлийн, 2025 оны 3-р сарын хувилбарт тохируулсан. Тоглоом шинэчлэгдвэл зарим мөр N/A болж магадгүй."
-        }
-      ],
-      "changelog": [
-        {
-          "version": "1.0",
-          "date": "2027-01-02",
-          "text": {
-            "en": "First release.",
-            "mn": "Анхны хувилбар."
-          }
-        }
-      ],
-      "accent": "#fdb235",
-      "cover": "covers/mortal-kombat-1-b01e788f.webp"
     }
   ]
 }

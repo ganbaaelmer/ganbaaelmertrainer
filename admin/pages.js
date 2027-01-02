@@ -2,7 +2,7 @@
 // Runs in the admin page on publish and in Node (tools/build.mjs).
 import { look } from '../assets/art.js';
 import { LANGS, T, tx } from '../assets/i18n.js';
-import { base, card, fileUrl, fmtSize, hasMongol, html, isSoon, isVideo, legend, menu, newest, pageOf, pick, raw, theme, tile } from '../assets/render.js';
+import { base, card, fileUrl, fmtSize, hasMongol, html, isSoon, isVideo, legend, menu, pageOf, pick, raw, shown, theme, tile } from '../assets/render.js';
 export const SITE = 'https://ganbaaelmertrainer.online';
 const ld = (o) => raw(`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c')}</script>`);
 
@@ -62,7 +62,7 @@ ${t ? html`<div class="menu" id="menu"${t.keys.length ? '' : raw(' hidden')}>${m
 ${games.length > 1 ? html`<div class="rail" id="rail" role="group" aria-label="${L.pickGame}">${games.slice(0, 12).map((g, i) => tile(g, !i))}</div>` : ''}</div>
 </section>
 <section class="block wrap" id="games"><h2>${L.games}</h2><p class="fine total" data-taken="*" hidden></p>
-${games.length > 3 ? html`<div class="tools"><input class="find" id="find" type="search" placeholder="${L.find}" aria-label="${L.find}" autocomplete="off">${stores.length > 1 ? html`<div class="chips">${chip('store', '', L.all, true)}${stores.map((s) => chip('store', s, s))}</div>` : ''}<div class="chips">${chip('sort', 'new', L.newest, true)}<button type="button" data-sort="top" aria-pressed="false" hidden>${L.popular}</button>${chip('sort', 'az', L.az)}</div></div>
+${games.length > 3 ? html`<div class="tools"><input class="find" id="find" type="search" placeholder="${L.find}" aria-label="${L.find}" autocomplete="off">${stores.length > 1 ? html`<div class="chips">${chip('store', '', L.all, true)}${stores.map((s) => chip('store', s, s))}</div>` : ''}<div class="chips">${chip('sort', 'own', L.chosenOrder, true)}${chip('sort', 'new', L.newest)}<button type="button" data-sort="top" aria-pressed="false" hidden>${L.popular}</button>${chip('sort', 'az', L.az)}</div></div>
 ` : ''}<ul class="games" id="list">${games.map((g) => card(g, lang))}<li class="slot"><h3>${L.next}</h3><p class="fine">${L.nextText}</p>${contact ? html`<a href="${contact}">${L.ask}</a>` : ''}</li>${Array.from({ length: spare - 1 }, () => html`<li class="slot" aria-hidden="true"></li>`)}</ul>
 <p class="none" id="none" hidden>${L.none}</p></section>
 <dialog id="film" aria-label="${L.film}"><button type="button" class="link">${L.close}</button></dialog>
@@ -108,7 +108,7 @@ ${soon ? '' : html`<section class="block wrap"><h2>${L.how}</h2>
 const hash = (s) => { let h = 5381; for (const c of s) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
 /** path -> text for everything generated from the data. */
 export function build(data) {
-  const games = newest(data.trainers); const out = new Map(); const contact = /^(https:\/\/|mailto:)/.test(data.contact || '') ? data.contact : ''; const map = [];
+  const games = shown(data.trainers); const out = new Map(); const contact = /^(https:\/\/|mailto:)/.test(data.contact || '') ? data.contact : ''; const map = [];
   const css = games.map((t) => { const l = look(t); return `.${theme(t)}{--accent:${l.accent}}\n`; }).join(''); const extra = { contact, stamp: hash(css) };
   for (const lang of LANGS) {
     const dir = base(lang).slice(1); out.set(`${dir}index.html`, homePage(games, lang, extra)); map.push([SITE + base(lang), games[0]?.updated]);
